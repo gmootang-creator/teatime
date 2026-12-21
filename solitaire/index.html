@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#135a37">
+<title>Solitaire</title>
+<meta name="claude:search" content="A big, easy Klondike solitaire card game made for older players. Tap a card and it moves to where it can go; large cards, big New game, Undo and Hint buttons, no timer or score. Every deal can be won, and Hint always shows a way forward. Green felt table, English and Vietnamese.">
+<style>
+  :root{
+    --red:#d0242b; --black:#1c1c28; --gold:#ffcf3f;
+    --felt1:#34b073; --felt2:#1f8550; --felt3:#125c37;
+    --cw:60px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--felt3);
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#fff;
+    -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;
+    background:
+      radial-gradient(ellipse 120% 80% at 50% 30%, var(--felt1) 0%, var(--felt2) 55%, var(--felt3) 100%);
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+  #app::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;
+    background-image:radial-gradient(rgba(0,0,0,.35) 1px, transparent 1.2px);background-size:5px 5px}
+
+  /* header */
+  header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px 4px}
+  header h1{margin:0;font-size:clamp(22px,4.5vw,32px);font-weight:800;letter-spacing:.5px;flex:1;
+    text-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .pill{appearance:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
+    font-family:inherit;font-weight:700;font-size:clamp(15px,3.4vw,19px);line-height:1;padding:10px 14px;min-height:46px;min-width:46px;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+  .pill:active{transform:scale(.95)}
+  .pill svg{width:24px;height:24px}
+
+  /* board */
+  #board{position:relative;flex:1;touch-action:none;z-index:2}
+  .slot{position:absolute;border-radius:calc(var(--cw)*.12);border:3px dashed rgba(255,255,255,.38);
+    background:rgba(0,0,0,.10);display:flex;align-items:center;justify-content:center;
+    color:rgba(255,255,255,.45);font-weight:800;font-size:calc(var(--cw)*.42)}
+  .slot svg{width:55%;height:55%;fill:rgba(255,255,255,.5)}
+  .slot.glow{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),0 0 22px 6px rgba(255,207,63,.8);animation:pulse 1s ease-in-out infinite}
+
+  .card{position:absolute;left:0;top:0;width:var(--cw);height:calc(var(--cw)*1.4);perspective:900px;
+    transition:transform .3s cubic-bezier(.2,.8,.25,1);transition-delay:var(--d,0s);will-change:transform;cursor:pointer}
+  .card.drag{transition:none}
+  .card.instant,.card.instant .inner{transition:none !important}
+  .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;
+    transition:transform .38s ease;transition-delay:var(--d,0s)}
+  .card.up .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;border-radius:calc(var(--cw)*.12);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+  .back{background:
+      radial-gradient(circle at 50% 50%, rgba(255,255,255,.28) 0 14%, transparent 15%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,.13) 0 5px, transparent 5px 10px),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.10) 0 5px, transparent 5px 10px),
+      linear-gradient(140deg,#4a5cf0 0%,#6a3fd6 60%,#4b2aa8 100%);
+    border:calc(var(--cw)*.06) solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+  .front{transform:rotateY(180deg);background:linear-gradient(180deg,#fffef9 0%,#fbf6ea 100%);
+    border:1px solid #d8cfbb;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+  .card.drag .face{box-shadow:0 14px 24px rgba(0,0,0,.45)}
+  .red{color:var(--red);fill:var(--red)} .blk{color:var(--black);fill:var(--black)}
+  .tl{position:absolute;left:0;right:0;top:0;height:31%;display:flex;align-items:center;justify-content:space-between;
+    padding:0 7% 0 6%}
+  .rk{font-weight:900;font-size:calc(var(--cw)*.40);line-height:1;letter-spacing:-.04em}
+  .rk.ten{font-size:calc(var(--cw)*.34);letter-spacing:-.08em}
+  .tl svg{width:calc(var(--cw)*.36);height:calc(var(--cw)*.36)}
+  .mid{position:absolute;left:8%;right:8%;top:33%;bottom:6%;display:flex;align-items:center;justify-content:center}
+  .mid svg{width:62%;height:62%}
+  .mid.ace svg{width:82%;height:82%}
+  .court{width:100%;height:100%;border-radius:calc(var(--cw)*.08);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;border:2px solid #e0b84a;
+    background:linear-gradient(160deg,#fff3c9,#f6d77a)}
+  .court b{font-size:calc(var(--cw)*.55);font-weight:900;line-height:1}
+  .court svg{width:34%;height:34%}
+  .card.glow .front{box-shadow:0 0 0 3px var(--gold),0 0 22px 7px rgba(255,207,63,.95);animation:pulse 1s ease-in-out infinite}
+  .card.glow .back{box-shadow:0 0 0 3px var(--gold),0 0 22px 7px rgba(255,207,63,.95)}
+  .card.nope .inner{animation:wiggle .42s ease}
+  .card.hop .inner{animation:hop .6s ease}
+  .card.pop .inner{animation:pop .45s ease}
+  @keyframes wiggle{0%,100%{translate:0}20%{translate:-7px}40%{translate:7px}60%{translate:-5px}80%{translate:4px}}
+  @keyframes hop{0%,100%{translate:0 0}40%{translate:0 -34px}70%{translate:0 4px}}
+  @keyframes pop{0%{scale:1}45%{scale:1.14}100%{scale:1}}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+
+  /* bottom bar */
+  nav{position:relative;z-index:5;display:flex;gap:10px;padding:10px 12px 14px;background:rgba(0,0,0,.22)}
+  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:70px;cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:clamp(16px,4vw,24px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);color:#1b1b1b}
+  .big svg{width:28px;height:28px;flex:none}
+  .big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .big:disabled{opacity:.45}
+  #bNew{background:linear-gradient(180deg,#ffe07a,#ffc531)}
+  #bUndo{background:linear-gradient(180deg,#ffffff,#e9e9e9)}
+  #bHint{background:linear-gradient(180deg,#bfe9ff,#7cd0ff)}
+
+  #finish{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) scale(.9);z-index:50;opacity:0;pointer-events:none;
+    transition:.3s;background:linear-gradient(180deg,#ffe07a,#ffbe1a);color:#1b1b1b;font-family:inherit;font-weight:900;font-size:clamp(20px,4.6vw,26px);line-height:1;
+    border:0;border-radius:999px;padding:20px 30px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 30px rgba(255,207,63,.7)}
+  #finish.show{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);animation:pulse 1.2s infinite}
+
+  #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:60;opacity:0;pointer-events:none;
+    background:rgba(20,20,30,.88);color:#fff;font-family:inherit;font-weight:800;font-size:clamp(18px,4.4vw,24px);line-height:1.3;padding:16px 22px;border-radius:18px;
+    max-width:88vw;text-align:center;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .overlay{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.35s}
+  .overlay.show{opacity:1;pointer-events:auto}
+  .panel{background:#fffdf6;color:#1f1f1f;border-radius:26px;padding:28px 26px 24px;width:min(88vw,460px);text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,.4);transform:scale(.85);transition:.35s cubic-bezier(.2,1.4,.4,1)}
+  .overlay.show .panel{transform:scale(1)}
+  .panel h2{margin:6px 0 8px;font-size:clamp(28px,7vw,40px);font-weight:900;color:#1f7a49}
+  .panel p{margin:0 0 20px;font-size:clamp(18px,4.6vw,23px);line-height:1.45}
+  .panel .big{width:100%;flex:none}
+  .stars{font-size:46px;line-height:1;color:#ffb703;text-shadow:0 2px 0 #e08e00}
+  #confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){.card.nope .inner,.card.hop .inner,.card.pop .inner,#finish.show,.glow{animation:none!important}}
+</style>
+</head>
+<body>
+<!-- Teatime intro (brand scene) -->
+<style>
+#ttIntro{position:fixed;inset:0;z-index:99999;background:#F2E4C9;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .5s ease;cursor:pointer}
+#ttIntro.hide{opacity:0;pointer-events:none}
+#ttIntro video{width:min(100%,760px);max-height:80vh;object-fit:contain;background:#F2E4C9;border:0;outline:0;pointer-events:none}
+#ttIntro .ttFallback{display:none;font:700 52px Georgia,serif;color:#1F5C55}
+#ttIntro.noVideo video{display:none}
+#ttIntro.noVideo .ttFallback{display:block}
+#ttIntro{flex-direction:column;gap:14px}
+#ttIntro .ttSound{display:none;align-self:center;white-space:nowrap;text-align:center;font:700 18px "Segoe UI",Roboto,Arial,sans-serif;color:#1F5C55;background:rgba(255,255,255,.6);padding:10px 18px;border-radius:999px}
+#ttIntro.muted .ttSound{display:block}
+#ttHome{font-size:22px;padding:10px 12px}
+header #bLang{white-space:nowrap}
+header h1{min-width:0}
+#ttStart .ttAll{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;display:inline-flex;align-items:center;min-height:52px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+#ttStart{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;color:#fff;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(ellipse 120% 80% at 50% 30%,#34b073 0%,#1f8550 55%,#125c37 100%);transition:opacity .4s ease}
+#ttStart::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(rgba(0,0,0,.35) 1px,transparent 1.2px);background-size:5px 5px}
+#ttStart.hide{opacity:0;pointer-events:none}
+#ttStart>*{position:relative}
+#ttStart .ttFan{width:min(58vw,230px);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.3))}
+#ttStart h1{margin:4px 0 0;font-size:clamp(38px,11vw,60px);font-weight:900;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#ttStart .ttSub{margin:0;font-size:clamp(18px,4.8vw,23px);opacity:.92;max-width:420px}
+#ttStart .ttPlay{appearance:none;border:0;border-radius:22px;min-height:84px;width:min(86vw,360px);margin-top:10px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe07a,#ffc531);color:#1b1b1b;font-family:inherit;font-weight:900;font-size:clamp(28px,8vw,36px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#ttStart .ttPlay:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#ttStart .ttMenu{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(92vw,420px)}
+#ttStart .ttMenu button{appearance:none;border:0;border-radius:999px;min-height:56px;padding:0 20px;flex:1 1 auto;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-weight:800;font-size:clamp(16px,4.2vw,19px)}
+#ttStart .ttMenu button:active{transform:scale(.96)}
+#ttStart .ttBrand{margin-top:8px;font:700 18px Georgia,serif;color:rgba(255,247,232,.8);letter-spacing:.5px}
+@media (prefers-reduced-motion:reduce){#ttIntro,#ttStart{transition:none}}
+</style>
+<div id="ttIntro" aria-label="Teatime">
+  <video id="ttVid" src="intro.mp4" playsinline preload="auto" aria-hidden="true"></video>
+  <div class="ttSound" id="ttSound">🔊 Chạm để bật tiếng · Tap for sound</div>
+  <div class="ttFallback">Teatime</div>
+</div>
+<div id="ttStart" role="dialog" aria-labelledby="ttTitle">
+  <a class="ttAll" id="ttAll" href="../" style="display:none"></a>
+  <svg class="ttFan" viewBox="0 0 220 150" aria-hidden="true">
+    <g transform="rotate(-16 110 150)"><rect x="70" y="14" width="80" height="112" rx="10" fill="#5b4bd6" stroke="#fff" stroke-width="5"/><rect x="82" y="26" width="56" height="88" rx="6" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3"/></g>
+    <g transform="rotate(16 110 150)"><rect x="70" y="14" width="80" height="112" rx="10" fill="#fffdf6" stroke="#d8cfbb" stroke-width="2"/><path d="M110 56 C110 46 96 44 93 53 C90 62 110 74 110 82 C110 74 130 62 127 53 C124 44 110 46 110 56 Z" fill="#d0242b"/></g>
+    <g><rect x="70" y="10" width="80" height="112" rx="10" fill="#fffdf6" stroke="#d8cfbb" stroke-width="2"/><text x="84" y="40" font-family="Arial" font-weight="900" font-size="24" fill="#1c1c28">A</text><path d="M110 50 C122 64 140 74 140 87 a12 12 0 0 1-23 6 l4 15 h-22 l4-15 a12 12 0 0 1-23-6 C80 74 98 64 110 50z" fill="#1c1c28"/></g>
+  </svg>
+  <h1 id="ttTitle"></h1>
+  <p class="ttSub" id="ttSub"></p>
+  <button class="ttPlay" id="ttPlay" type="button"></button>
+  <div class="ttMenu">
+    <button type="button" id="ttHelp"></button>
+    <button type="button" id="ttSnd"></button>
+    <button type="button" id="ttLang"></button>
+  </div>
+  <div class="ttBrand">Teatime</div>
+</div>
+<script>
+(function(){
+  var CFG={"en": {"t": "Solitaire", "s": "Big cards, no rush"}, "vi": {"t": "Xếp bài", "s": "Bài to, cứ từ từ"}, "home": "../"};
+  var W={en:{all:"‹  All games",menu:"Menu",play:"▶  Play",help:"How to play",on:"Sound on",off:"Sound off",lang:"Tiếng Việt"},vi:{all:"‹  Tất cả trò chơi",menu:"Menu",play:"▶  Chơi",help:"Cách chơi",on:"Có tiếng",off:"Tắt tiếng",lang:"English"}};
+  var intro=document.getElementById('ttIntro'), v=document.getElementById('ttVid'), start=document.getElementById('ttStart'), gone=false;
+  function $(id){return document.getElementById(id)}
+  function lang(){ var b=$('bLang'); return b&&b.textContent.trim()==="English"?"vi":"en"; }
+  function soundOn(){ var u=document.querySelector('#bSnd use'); return !(u&&/Mute/i.test(u.getAttribute('href')||'')); }
+  function paint(){ var l=lang(), w=W[l], c=CFG[l]; $('ttTitle').textContent=c.t; $('ttSub').textContent=c.s; $('ttPlay').textContent=w.play;
+    $('ttHelp').textContent=w.help; $('ttSnd').textContent=soundOn()?w.on:w.off; $('ttLang').textContent=w.lang; $('ttAll').textContent=w.all; $('ttAll').style.display=CFG.home?'':'none'; if(CFG.home) $('ttAll').href=CFG.home; var h=$('ttHome'); if(h) h.setAttribute('aria-label',w.menu); $('ttHelp').style.display=$('bHelp')?'':'none'; document.documentElement.lang=l; }
+  function endIntro(){ if(gone) return; gone=true; try{v.pause()}catch(e){} intro.classList.add('hide');
+    setTimeout(function(){ intro.remove(); window.dispatchEvent(new Event('teatime-intro-done')); },520); }
+  var soundTapped=false;
+  intro.addEventListener('click',function(){
+    if(v.muted&&!soundTapped&&!intro.classList.contains('noVideo')){ soundTapped=true; v.muted=false; intro.classList.remove('muted'); try{v.currentTime=0}catch(e){} var q=v.play(); if(q&&q.catch) q.catch(function(){}); return; }
+    endIntro(); });
+  v.addEventListener('ended',function(){ setTimeout(endIntro,700); });
+  v.addEventListener('error',function(){ intro.classList.add('noVideo'); setTimeout(endIntro,1800); });
+  v.muted=false;
+  var p=v.play&&v.play();
+  if(p&&p.catch) p.catch(function(){ v.muted=true; intro.classList.add('muted'); var q=v.play(); if(q&&q.catch) q.catch(function(){}); });
+  setTimeout(function(){ if(!gone&&v.readyState<2){ intro.classList.add('noVideo'); setTimeout(endIntro,1800); } },2500);
+  function unlock(){ try{var A=window.AudioContext||window.webkitAudioContext; if(A){var a=new A(),o=a.createOscillator(),g=a.createGain(); g.gain.value=0.0001; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime+0.02); setTimeout(function(){try{a.close()}catch(e){}},200);}}catch(e){} }
+  function ready(){
+    paint();
+    var first=true;
+    $('ttPlay').onclick=function(){ unlock(); start.classList.add('hide'); if(first){ first=false; setTimeout(function(){ window.dispatchEvent(new Event('teatime-play')); },300); } };
+    var hd=document.querySelector('header');
+    if(hd&&!$('ttHome')){ var hb=document.createElement('button'); hb.className='pill'; hb.id='ttHome'; hb.type='button'; hb.innerHTML='&#8962;'; hb.setAttribute('aria-label','Menu');
+      hb.onclick=function(){ paint(); start.classList.remove('hide'); }; hd.insertBefore(hb,hd.firstChild); }
+    $('ttHelp').onclick=function(){ var h=$('help'); start.classList.add('hide'); if($('bHelp')) $('bHelp').click();
+      var ok=$('bHelpOk'); if(ok) ok.addEventListener('click',function(){ start.classList.remove('hide'); },{once:true}); else start.classList.remove('hide'); };
+    $('ttSnd').onclick=function(){ unlock(); if($('bSnd')) $('bSnd').click(); paint(); };
+    $('ttLang').onclick=function(){ if($('bLang')) $('bLang').click(); paint(); };
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',ready); else ready();
+})();
+</script>
+<!-- /Teatime intro -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="s0" viewBox="0 0 100 100"><path d="M50 6C66 26 94 42 94 62a19 19 0 0 1-36 9l7 23H35l7-23A19 19 0 0 1 6 62C6 42 34 26 50 6z"/></symbol>
+    <symbol id="s1" viewBox="0 0 100 100"><path d="M50 92C22 70 5 54 5 33A23 23 0 0 1 50 23a23 23 0 0 1 45 10c0 21-17 37-45 59z"/></symbol>
+    <symbol id="s2" viewBox="0 0 100 100"><path d="M50 4L90 50 50 96 10 50z"/></symbol>
+    <symbol id="s3" viewBox="0 0 100 100"><circle cx="50" cy="27" r="20"/><circle cx="26" cy="58" r="20"/><circle cx="74" cy="58" r="20"/><path d="M44 50h12l9 44H35z"/></symbol>
+    <symbol id="iNew" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="iUndo" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 7L4 12l5 5M4 12h11a5 5 0 0 1 0 10h-3"/></symbol>
+    <symbol id="iHint" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.8V16h5v-.3c0-.7.4-1.4 1-1.8A6 6 0 0 0 12 3z"/></symbol>
+    <symbol id="iSnd" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></symbol>
+    <symbol id="iMute" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9l5 6M21 9l-5 6"/></symbol>
+    <symbol id="iRe" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-2.5A5.5 5.5 0 1 1 12 6.5V9l4-3.5L12 2z"/></symbol>
+  </defs>
+</svg>
+
+<div id="app">
+  <header>
+    <h1 data-t="title">Solitaire</h1>
+    <button class="pill" id="bHelp" aria-label="How to play">?</button>
+    <button class="pill" id="bSnd" aria-label="Sound"><svg><use href="#iSnd"/></svg></button>
+    <button class="pill" id="bLang">Tiếng Việt</button>
+  </header>
+  <div id="board"></div>
+  <nav>
+    <button class="big" id="bNew"><svg><use href="#iNew"/></svg><span data-t="new">New game</span></button>
+    <button class="big" id="bUndo"><svg><use href="#iUndo"/></svg><span data-t="undo">Undo</span></button>
+    <button class="big" id="bHint"><svg><use href="#iHint"/></svg><span data-t="hint">Hint</span></button>
+  </nav>
+  <button id="finish" data-t="finish">Finish for me</button>
+</div>
+<div id="toast"></div>
+<canvas id="confetti"></canvas>
+<div class="overlay" id="win">
+  <div class="panel">
+    <div class="stars">★ ★ ★</div>
+    <h2 data-t="winTitle">Wonderful!</h2>
+    <p data-t="winText">You did it! Every card is home.</p>
+    <button class="big" id="bAgain" style="background:linear-gradient(180deg,#ffe07a,#ffc531)" data-t="again">Play again</button>
+  </div>
+</div>
+<div class="overlay" id="help">
+  <div class="panel">
+    <h2 data-t="helpTitle">How to play</h2>
+    <p data-t="helpText">Move every card to the four spaces at the top, starting with the Aces. In the rows below, put cards on the next card up in the other colour. Tap a card and it moves for you.</p>
+    <button class="big" id="bHelpOk" style="background:linear-gradient(180deg,#bfe9ff,#7cd0ff)" data-t="ok">OK</button>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+/* ---------- deals that can be won (checked in advance) ---------- */
+const SEEDS = [1,2,4,5,6,7,8,11,12,13,14,15,16,18,19,20,21,22,28,30,31,32,33,36,37,38,40,42,43,44,46,48,49,51,54,55,56,57,58,59,61,62,64,68,69,70,71,72,73,75,76,77,78,79,80,81,83,85,87,89,92,93,95,97,98,100,101,103,104,106,107,109,110,111,115,116,117,118,120,121,122,123,124,125,126,127,129,130,131,134,136,137,138,139,140,142,143,149,150,152,153,154,155,156,160,161,162,165,167,168,169,171,172,173,174,176,178,179,181,182,183,184,186,189,191,192,194,195,197,198,200,202,203,205,207,208,209,210,212,213,215,218,219,220,221,223,224,225,229,230,231,232,234,235,236,237,238,239,241,243,244,246,247,249,250,251,253,254,255,256,257,258,259,260,261,262,263,264,265,267,270,271,273,274,275,276,277,279,280,281,282,283,284,285,287,288,289,291,293,295,296,297,299,300,301,302,303,304,306,307,308,309,310,311,312,313,314,315,316,317,318,320,321,322,324,325,328,330,333,334,336,337,338,341,342,343,344,345,346,350,351,353,354,357,358,359,360,361,362,367,368,369,370,373,375,378,379,380,381,382,383,384,385,386,387,388,389,390,392,396];
+
+/* ---------- words (English + Vietnamese) ---------- */
+const T = {
+  en:{title:"Solitaire",new:"New game",undo:"Undo",hint:"Hint",finish:"Finish for me ✨",
+      winTitle:"Wonderful!",winText:"You did it! Every card is home.",again:"Play again",
+      helpTitle:"How to play",helpText:"Move every card to the four spaces at the top, starting with the Aces. In the rows below, put cards on the next card up in the other colour. Tap a card and it moves for you.",
+      ok:"OK",tapDeck:"Tap the deck for a new card",stuck:"Stuck? Tap Undo to try another way, or start a new game.",
+      suitDone:n=>n+" complete!",suits:["Spades","Hearts","Diamonds","Clubs"],lang:"Tiếng Việt"},
+  vi:{title:"Xếp bài",new:"Ván mới",undo:"Quay lại",hint:"Gợi ý",finish:"Xếp nốt giúp tôi ✨",
+      winTitle:"Tuyệt vời!",winText:"Bạn đã thắng! Tất cả các lá bài đã về chỗ.",again:"Chơi ván mới",
+      helpTitle:"Cách chơi",helpText:"Đưa tất cả lá bài lên bốn ô phía trên, bắt đầu từ lá Át. Ở các cột bên dưới, đặt lá bài lên lá lớn hơn một bậc và khác màu. Chạm vào một lá bài, nó sẽ tự đi.",
+      ok:"Đã hiểu",tapDeck:"Chạm vào bộ bài để lật lá mới",stuck:"Bị kẹt? Chạm Quay lại để thử cách khác, hoặc chơi ván mới.",
+      suitDone:n=>"Xong chất "+n+"!",suits:["Bích","Cơ","Rô","Chuồn"],lang:"English"}
+};
+const store = {get(k,d){try{const v=localStorage.getItem("sol_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+               set(k,v){try{localStorage.setItem("sol_"+k,JSON.stringify(v))}catch(e){}}};
+let lang = store.get("lang","en");
+let soundOn = store.get("sound",true);
+
+/* ---------- sound (made in code, no files) ---------- */
+let ac = null;
+function audio(){ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
+  if(ac && ac.state==="suspended") ac.resume(); return ac; }
+function tone(f,dur,type,vol,delay=0,f2){ if(!soundOn) return; const a=audio(); if(!a) return;
+  const t=a.currentTime+delay, o=a.createOscillator(), g=a.createGain();
+  o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05); }
+const sfx = {
+  place(){ tone(260,.09,"sine",.22,0,170); },
+  flip(){ tone(1100,.04,"triangle",.07); tone(700,.05,"triangle",.06,.03); },
+  draw(){ tone(820,.05,"triangle",.08,0,600); },
+  home(){ tone(660,.14,"sine",.16); tone(990,.22,"sine",.14,.08); },
+  nope(){ tone(330,.16,"sine",.12,0,280); },
+  suit(){ [784,988,1175].forEach((f,i)=>tone(f,.22,"sine",.13,i*.09)); },
+  win(){ [523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"sine",.15,i*.12)); tone(1047,.8,"triangle",.08,.65); }
+};
+
+/* ---------- cards ---------- */
+const board = document.getElementById("board");
+const RANKS = ["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+const cards = [];
+for (let c=0;c<52;c++){
+  const s=Math.floor(c/13), r=c%13+1, red=(s===1||s===2), col=red?"red":"blk";
+  const el=document.createElement("div"); el.className="card"; el.dataset.i=c;
+  let mid;
+  if (r===1) mid=`<div class="mid ace ${col}"><svg><use href="#s${s}"/></svg></div>`;
+  else if (r>10) mid=`<div class="mid"><div class="court ${col}"><svg><use href="#s${s}"/></svg><b>${RANKS[r]}</b></div></div>`;
+  else mid=`<div class="mid ${col}"><svg><use href="#s${s}"/></svg></div>`;
+  el.innerHTML=`<div class="inner"><div class="face back"></div><div class="face front">
+     <div class="tl ${col}"><span class="rk${r===10?" ten":""}">${RANKS[r]}</span><svg><use href="#s${s}"/></svg></div>${mid}</div></div>`;
+  board.appendChild(el);
+  cards.push({s,r,red,up:false,el});
+}
+
+/* slots (empty places) */
+function mkSlot(html){ const d=document.createElement("div"); d.className="slot"; d.innerHTML=html||""; board.prepend(d); return d; }
+const slotStock = mkSlot(`<svg viewBox="0 0 24 24"><use href="#iRe"/></svg>`);
+const slotWaste = mkSlot();
+const slotF = [0,1,2,3].map(()=>mkSlot("A"));
+const slotT = [0,1,2,3,4,5,6].map(()=>mkSlot("K"));
+
+/* ---------- game state ---------- */
+let P;                 // piles: {stock:[],waste:[],f:[[]x4],t:[[]x7]}  (arrays of card numbers)
+let history = [];
+let won = false, finishing = false, lastSeed = null, drawsSinceMove = 0;
+
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
+function dealSeed(seed){
+  const r=rng(seed), deck=[...Array(52).keys()];
+  for(let i=51;i>0;i--){const j=Math.floor(r()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
+  const t=[[],[],[],[],[],[],[]]; let p=0;
+  for(let row=0;row<7;row++) for(let col=row;col<7;col++) t[col].push(deck[p++]);
+  return {stock:deck.slice(p), waste:[], f:[[],[],[],[]], t};
+}
+
+/* ---------- layout ---------- */
+let L = {};
+function layout(){
+  const W=board.clientWidth, H=board.clientHeight;
+  const pad=Math.max(8,W*.02), gap=Math.max(5,W*.014);
+  let cw=(W-2*pad-6*gap)/7;
+  cw=Math.min(cw,(H-2*pad-2.6*gap)/(1.4*3.7), 150);
+  const ch=cw*1.4, left=(W-(7*cw+6*gap))/2;
+  L={W,H,pad,gap,cw,ch,left,top:pad,tabY:pad+ch+gap*2.6};
+  board.style.setProperty("--cw",cw+"px");
+  document.documentElement.style.setProperty("--cw",cw+"px");
+  const place=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px";el.style.width=cw+"px";el.style.height=ch+"px";};
+  place(slotStock,colX(0),L.top); place(slotWaste,colX(1),L.top);
+  slotF.forEach((el,i)=>place(el,colX(3+i),L.top));
+  slotT.forEach((el,i)=>place(el,colX(i),L.tabY));
+}
+const colX=i=>L.left+i*(L.cw+L.gap);
+function tabOffsets(col){
+  const pile=P.t[col]; let down=0; while(down<pile.length&&!cards[pile[down]].up) down++;
+  const ups=pile.length-down; let fd=L.ch*.17, uo=L.ch*.31;
+  const avail=L.H-L.tabY-L.pad-L.ch, gaps=Math.max(0,ups-1);
+  // squeeze the face-down cards first, so the numbers on face-up cards stay readable
+  if(down*fd+gaps*uo>avail&&down>0) fd=Math.max(L.ch*.06,(avail-gaps*uo)/down);
+  if(down*fd+gaps*uo>avail&&gaps>0) uo=Math.max(L.ch*.18,(avail-down*fd)/gaps);
+  const ys=[]; let y=L.tabY;
+  for(let i=0;i<pile.length;i++){ ys.push(y); y+= (i<down?fd:uo); }
+  return ys;
+}
+function posOf(c){
+  const w=where(c);
+  if(w.type==="stock") return {x:colX(0), y:L.top - Math.min(w.idx,8)*0.6, z:1+w.idx};
+  if(w.type==="waste") return {x:colX(1), y:L.top, z:100+w.idx};
+  if(w.type==="f") return {x:colX(3+w.i), y:L.top, z:200+w.idx};
+  return {x:colX(w.i), y:tabOffsets(w.i)[w.idx], z:300+w.idx};
+}
+function where(c){
+  let k=P.stock.indexOf(c); if(k>=0) return {type:"stock",idx:k,pile:P.stock};
+  k=P.waste.indexOf(c); if(k>=0) return {type:"waste",idx:k,pile:P.waste};
+  for(let i=0;i<4;i++){k=P.f[i].indexOf(c); if(k>=0) return {type:"f",i,idx:k,pile:P.f[i]};}
+  for(let i=0;i<7;i++){k=P.t[i].indexOf(c); if(k>=0) return {type:"t",i,idx:k,pile:P.t[i]};}
+  return null;
+}
+function render(skip){
+  for(let c=0;c<52;c++){
+    if(skip&&skip.includes(c)) continue;
+    const p=posOf(c), el=cards[c].el;
+    el.style.transform=`translate(${p.x}px,${p.y}px)`; el.style.zIndex=p.z;
+    el.classList.toggle("up",cards[c].up);
+  }
+  document.getElementById("bUndo").disabled = history.length===0 || finishing;
+  const canFinish = !won && !finishing && P.stock.length===0 && P.waste.length===0 && P.t.every(col=>col.every(c=>cards[c].up));
+  document.getElementById("finish").classList.toggle("show",canFinish);
+}
+
+/* ---------- rules ---------- */
+const top=a=>a[a.length-1];
+function canF(c,fi){ const f=P.f[fi]; if(!f.length) return cards[c].r===1; const t=cards[top(f)]; return t.s===cards[c].s && t.r===cards[c].r-1; }
+function canT(c,ti){ const col=P.t[ti]; if(!col.length) return cards[c].r===13;
+  const t=cards[top(col)]; return t.up && t.red!==cards[c].red && t.r===cards[c].r+1; }
+function stackFrom(c){ const w=where(c); if(!w) return null;
+  if(w.type==="t"){ if(!cards[c].up) return null; return w.pile.slice(w.idx); }
+  if(w.type==="waste"||w.type==="f"){ return w.idx===w.pile.length-1?[c]:null; }
+  return null; }
+function snapshot(){ history.push({P:JSON.parse(JSON.stringify(P)),up:cards.map(c=>c.up)}); if(history.length>500) history.shift(); }
+
+function moveStack(stack,dest){ // dest {type,i}
+  snapshot(); drawsSinceMove=0;
+  const w=where(stack[0]); w.pile.splice(w.idx,stack.length);
+  const to = dest.type==="f"?P.f[dest.i]:P.t[dest.i];
+  stack.forEach(c=>to.push(c));
+  let flipped=false;
+  if(w.type==="t"&&w.pile.length&&!cards[top(w.pile)].up){ cards[top(w.pile)].up=true; flipped=true; }
+  render();
+  if(dest.type==="f"){ sfx.home(); popEl(cards[stack[0]].el); if(P.f[dest.i].length===13) suitDone(dest.i); } else sfx.place();
+  if(flipped) setTimeout(sfx.flip,140);
+  checkWin();
+}
+function bestDest(stack, from){
+  const c=stack[0];
+  if(stack.length===1){ for(let i=0;i<4;i++) if(canF(c,i)) return {type:"f",i}; }
+  const order=[]; for(let i=0;i<7;i++) if(!(from.type==="t"&&from.i===i)) order.push(i);
+  for(const i of order) if(P.t[i].length && canT(c,i)) return {type:"t",i};
+  const atBottom = from.type==="t" && from.idx===0;
+  if(!atBottom) for(const i of order) if(!P.t[i].length && canT(c,i)) return {type:"t",i};
+  return null;
+}
+function drawCard(){
+  drawsSinceMove++;
+  if(P.stock.length){ snapshot(); const c=P.stock.pop(); cards[c].up=true; P.waste.push(c); render(); sfx.draw(); return true; }
+  if(P.waste.length){ snapshot(); while(P.waste.length){const c=P.waste.pop(); cards[c].up=false; P.stock.push(c);} render(); sfx.flip(); return true; }
+  return false;
+}
+function popEl(el){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); setTimeout(()=>el.classList.remove("pop"),500); }
+function nope(c){ const el=cards[c].el; el.classList.remove("nope"); void el.offsetWidth; el.classList.add("nope"); sfx.nope(); }
+function tapCard(c){
+  if(won||finishing) return;
+  const w=where(c);
+  if(w.type==="stock"){ drawCard(); return; }
+  const stack=stackFrom(c); if(!stack){ return; }
+  const hinted = lastHint && lastHint.c===c ? lastHint.d : null; lastHint=null;
+  const d=(hinted && (hinted.type==="f" ? stack.length===1&&canF(c,hinted.i) : canT(c,hinted.i))) ? hinted : bestDest(stack,w);
+  if(d) moveStack(stack,d); else nope(c);
+}
+
+
+/* ---------- a small solver, so Hint always points the way to a win ---------- */
+function solve(){
+  const S=c=>Math.floor(c/13), R=c=>c%13+1, RED=c=>{const s=S(c);return s===1||s===2;};
+  const tab=P.t.map(col=>{let d=0; while(d<col.length&&!cards[col[d]].up) d++; return {down:col.slice(0,d), up:col.slice(d)};});
+  const talon=new Set([...P.stock,...P.waste]);
+  const f=[0,0,0,0]; P.f.forEach(pile=>{ if(pile.length) f[S(pile[0])]=pile.length; });
+  // how many taps on the deck it takes to reach each deck card (top of the turned-up pile = 0)
+  const dist=new Map(); if(P.waste.length) dist.set(top(P.waste),0);
+  for(let i=0;i<P.stock.length;i++) dist.set(P.stock[P.stock.length-1-i],i+1);
+  for(let j=0;j<P.waste.length-1;j++) dist.set(P.waste[j],P.stock.length+1+j);
+  const talonList=()=>[...talon].sort((a,b)=>dist.get(a)-dist.get(b));
+  const seen=new Set(), t0=performance.now(); let nodes=0;
+  const key=()=>tab.map(c=>c.down.length+":"+c.up.join(",")).join("/")+"|"+[...talon].sort((a,b)=>a-b).join(",")+"|"+f.join(",");
+  const fits=(c,col)=> col.up.length ? (RED(c)!==RED(col.up[col.up.length-1]) && R(c)===R(col.up[col.up.length-1])-1) : false;
+  function flip(col){ if(!col.up.length&&col.down.length){ col.up.push(col.down.pop()); return true;} return false; }
+  function dfs(path){
+    if(f[0]+f[1]+f[2]+f[3]===52) return path;
+    if(++nodes>60000||performance.now()-t0>1500) throw 0;
+    const k=key(); if(seen.has(k)) return null; seen.add(k);
+    const firstEmpty=tab.findIndex(c=>!c.up.length&&!c.down.length);
+    // a card that can always go home safely: take that move and nothing else
+    const safe=c=>{ const r=R(c); if(f[S(c)]!==r-1) return false; if(r<=2) return true;
+      const opp=RED(c)?[0,3]:[1,2]; return f[opp[0]]>=r-1&&f[opp[1]]>=r-1; };
+    for(let i=0;i<7;i++){ const col=tab[i]; if(!col.up.length) continue; const c=col.up[col.up.length-1];
+      if(safe(c)){ col.up.pop(); const fl=flip(col); f[S(c)]++;
+        const r=dfs([...path,{kind:"tf",col:i,c}]); f[S(c)]--; if(fl) col.down.push(col.up.pop()); col.up.push(c); return r; } }
+    for(const c of talonList()){ if(safe(c)){ talon.delete(c); f[S(c)]++;
+        const r=dfs([...path,{kind:"lf",c}]); f[S(c)]--; talon.add(c); return r; } }
+    // 1. to the foundations
+    for(let i=0;i<7;i++){ const col=tab[i]; if(!col.up.length) continue; const c=col.up[col.up.length-1];
+      if(f[S(c)]===R(c)-1){ col.up.pop(); const fl=flip(col); f[S(c)]++;
+        const r=dfs([...path,{kind:"tf",col:i,c}]); f[S(c)]--; if(fl) col.down.push(col.up.pop()); col.up.push(c); if(r) return r; } }
+    for(const c of talonList()){ if(f[S(c)]===R(c)-1){ talon.delete(c); f[S(c)]++;
+        const r=dfs([...path,{kind:"lf",c}]); f[S(c)]--; talon.add(c); if(r) return r; } }
+    // 2. moves between piles that turn a card over, empty a pile or free a card for home
+    const tt=[];
+    for(let i=0;i<7;i++){ const col=tab[i];
+      for(let k=0;k<col.up.length;k++){ const c=col.up[k];
+        const reveals=k===0&&col.down.length>0, empties=k===0&&!col.down.length;
+        const frees=k>0&&f[S(col.up[k-1])]===R(col.up[k-1])-1;
+        if(!reveals&&!empties&&!frees) continue;
+        for(let j=0;j<7;j++){ if(j===i) continue; const t=tab[j];
+          const ok = t.up.length ? fits(c,t) : (!t.down.length && R(c)===13 && !empties && j===firstEmpty);
+          if(ok) tt.push({i,k,j,c,pri:reveals?0:1}); } } }
+    tt.sort((a,b)=>a.pri-b.pri);
+    for(const m of tt){ const a=tab[m.i], b=tab[m.j]; const moved=a.up.splice(m.k); b.up.push(...moved); const fl=flip(a);
+      const r=dfs([...path,{kind:"tt",col:m.i,k:m.k,to:m.j,c:m.c}]);
+      if(fl) a.down.push(a.up.pop()); b.up.splice(b.up.length-moved.length); a.up.push(...moved); if(r) return r; }
+    // 3. from the deck to a pile
+    for(const c of talonList()){ for(let j=0;j<7;j++){ const t=tab[j];
+        const ok = t.up.length ? fits(c,t) : (!t.down.length && R(c)===13 && j===firstEmpty);
+        if(!ok) continue; talon.delete(c); t.up.push(c);
+        const r=dfs([...path,{kind:"lt",c,to:j}]); t.up.pop(); talon.add(c); if(r) return r; } }
+    return null;
+  }
+  try{ return dfs([]); }catch(e){ return undefined; }   // null = no way to win from here, undefined = ran out of time
+}
+function solverHint(){
+  const path=solve(); if(!path) return path;
+  if(!path.length) return null;
+  const m=path[0];
+  const fIdx=c=>{ const s=cards[c].s; let i=P.f.findIndex(pl=>pl.length&&cards[pl[0]].s===s); if(i<0) i=P.f.findIndex(pl=>!pl.length); return i; };
+  if(m.kind==="tf") return {c:m.c,d:{type:"f",i:fIdx(m.c)}};
+  if(m.kind==="tt") return {c:m.c,d:{type:"t",i:m.to}};
+  if(top(P.waste)!==m.c) return {deck:true, want:m.c};
+  return m.kind==="lf" ? {c:m.c,d:{type:"f",i:fIdx(m.c)}} : {c:m.c,d:{type:"t",i:m.to}};
+}
+
+/* ---------- hint ---------- */
+let glowTimer=null;
+function clearGlow(){ document.querySelectorAll(".glow").forEach(e=>e.classList.remove("glow")); }
+function glow(els){ clearGlow(); clearTimeout(glowTimer); els.forEach(e=>e&&e.classList.add("glow")); glowTimer=setTimeout(clearGlow,2600); }
+function targetEl(d){ const pile=d.type==="f"?P.f[d.i]:P.t[d.i]; if(pile.length) return cards[top(pile)].el; return d.type==="f"?slotF[d.i]:slotT[d.i]; }
+function findHint(){
+  const tops=[]; if(P.waste.length) tops.push(top(P.waste)); P.t.forEach(col=>{if(col.length) tops.push(top(col));});
+  for(const c of tops) for(let i=0;i<4;i++) if(cards[c].up&&canF(c,i)) return {c,d:{type:"f",i}};
+  for(let ti=0;ti<7;ti++){ const col=P.t[ti]; const k=col.findIndex(x=>cards[x].up); if(k<=0) continue;
+    for(let j=0;j<7;j++) if(j!==ti&&canT(col[k],j)) return {c:col[k],d:{type:"t",i:j}}; }
+  if(P.waste.length){ const c=top(P.waste); for(let j=0;j<7;j++) if(canT(c,j)) return {c,d:{type:"t",i:j}}; }
+  // move part of a pile so the card under it can go home
+  for(let ti=0;ti<7;ti++){ const col=P.t[ti];
+    for(let k=1;k<col.length;k++){ if(!cards[col[k]].up||!cards[col[k-1]].up) continue;
+      if(![0,1,2,3].some(f=>canF(col[k-1],f))) continue;
+      for(let j=0;j<7;j++) if(j!==ti&&P.t[j].length&&canT(col[k],j)) return {c:col[k],d:{type:"t",i:j}}; } }
+  // empty a pile when a King is waiting for the space
+  const kingWaiting = (P.waste.length&&cards[top(P.waste)].r===13) ||
+    P.t.some(col=>{const k=col.findIndex(x=>cards[x].up); return k>0&&cards[col[k]].r===13;});
+  if(kingWaiting&&!P.t.some(col=>!col.length)){
+    for(let ti=0;ti<7;ti++){ const col=P.t[ti]; if(!col.length||!cards[col[0]].up||cards[col[0]].r===13) continue;
+      for(let j=0;j<7;j++) if(j!==ti&&P.t[j].length&&canT(col[0],j)) return {c:col[0],d:{type:"t",i:j}}; } }
+  if(kingWaiting){ const e=P.t.findIndex(col=>!col.length);
+    if(e>=0){ if(P.waste.length&&cards[top(P.waste)].r===13) return {c:top(P.waste),d:{type:"t",i:e}}; } }
+  if((P.stock.length||P.waste.length) && drawsSinceMove <= P.stock.length+P.waste.length) return {deck:true};
+  return null;
+}
+let lastHint=null;
+function hint(){
+  if(won||finishing) return;
+  let h=solverHint();
+  if(h===undefined) h=findHint();          // solver ran out of time: use the simple hint
+  if(!h){ toast(T[lang].stuck); sfx.nope(); return; }
+  lastHint=h.deck?null:h;
+  if(h.deck){ glow([P.stock.length?cards[top(P.stock)].el:slotStock]); toast(T[lang].tapDeck); return h; }
+  const stack=stackFrom(h.c);
+  glow([...stack.map(c=>cards[c].el), targetEl(h.d)]); tone(880,.12,"sine",.1);
+  return h;
+}
+
+/* ---------- toast / win / confetti ---------- */
+let toastT=null;
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),2600); }
+function suitDone(fi){ const s=cards[P.f[fi][0]].s; sfx.suit(); toast(T[lang].suitDone(T[lang].suits[s])); }
+function checkWin(){
+  if(won||!P.f.every(f=>f.length===13)) return;
+  won=true; finishing=false; render(); document.getElementById('toast').classList.remove('show');
+  setTimeout(()=>{ sfx.win(); confetti();
+    P.f.forEach((f,i)=>setTimeout(()=>{const el=cards[top(f)].el; el.classList.remove("hop"); void el.offsetWidth; el.classList.add("hop");},i*140)); },350);
+  setTimeout(()=>document.getElementById("win").classList.add("show"),1500);
+}
+function confetti(){
+  const cv=document.getElementById("confetti"), x=cv.getContext("2d");
+  const W=cv.width=innerWidth*devicePixelRatio, H=cv.height=innerHeight*devicePixelRatio;
+  const cols=["#ffcf3f","#ff5d73","#4fc3ff","#7cff9b","#b78cff","#ffffff","#ff9f43"];
+  const ps=Array.from({length:220},()=>({x:Math.random()*W,y:-Math.random()*H*.6,vx:(Math.random()-.5)*4*devicePixelRatio,
+    vy:(2+Math.random()*4)*devicePixelRatio,s:(6+Math.random()*8)*devicePixelRatio,a:Math.random()*6,va:(Math.random()-.5)*.3,c:cols[Math.floor(Math.random()*cols.length)]}));
+  const t0=performance.now();
+  (function f(t){ x.clearRect(0,0,W,H); const age=(t-t0)/1000;
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.04*devicePixelRatio;p.a+=p.va;
+      x.save();x.translate(p.x,p.y);x.rotate(p.a);x.globalAlpha=Math.max(0,1-Math.max(0,age-3)/1.2);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/3,p.s,p.s*.66);x.restore();});
+    if(age<4.3) requestAnimationFrame(f); else x.clearRect(0,0,W,H); })(t0);
+}
+function autoFinish(){
+  if(finishing||won) return; finishing=true; snapshot(); render();
+  const step=()=>{
+    if(won){finishing=false;return;}
+    let best=null;
+    P.t.forEach(col=>{ if(!col.length) return; const c=top(col); for(let i=0;i<4;i++) if(canF(c,i)&&(!best||cards[c].r<cards[best.c].r)) best={c,i}; });
+    if(!best){ finishing=false; render(); return; }
+    const w=where(best.c); w.pile.pop(); P.f[best.i].push(best.c); render(); sfx.home(); popEl(cards[best.c].el);
+    if(P.f[best.i].length===13) suitDone(best.i);
+    checkWin(); if(!won) setTimeout(step,170);
+  };
+  step();
+}
+
+/* ---------- new game with a dealing animation ---------- */
+function newGame(){
+  won=false; finishing=false; history=[]; drawsSinceMove=0; clearGlow();
+  document.getElementById("win").classList.remove("show");
+  let seed; do{ seed=SEEDS[Math.floor(Math.random()*SEEDS.length)]; }while(SEEDS.length>1&&seed===lastSeed);
+  lastSeed=seed; P=dealSeed(seed);
+  cards.forEach(c=>c.up=false);
+  // everything starts on the deck, face down, then flies out
+  cards.forEach((c,i)=>{ c.el.classList.add("instant"); c.el.classList.remove("up","glow","hop","nope");
+    c.el.style.transform=`translate(${colX(0)}px,${L.top}px)`; c.el.style.zIndex=1; });
+  void board.offsetWidth;
+  let order=0; const delays={};
+  for(let row=0;row<7;row++) for(let col=row;col<7;col++){ delays[P.t[col][row]]=order++; }
+  P.t.forEach(col=>{ cards[top(col)].up=true; });
+  cards.forEach((c,i)=>{ c.el.classList.remove("instant"); const d=delays[i]; c.el.style.setProperty("--d",(d===undefined?0:d*0.045)+"s"); });
+  render();
+  let ticks=0; const tk=setInterval(()=>{ if(soundOn&&ticks%2===0) tone(900+Math.random()*200,.03,"triangle",.05); if(++ticks>=28) clearInterval(tk); },45);
+  setTimeout(()=>cards.forEach(c=>c.el.style.setProperty("--d","0s")),28*45+500);
+}
+
+/* ---------- pointer: tap or drag ---------- */
+let drag=null;
+board.addEventListener("pointerdown",e=>{
+  audio();
+  const el=e.target.closest(".card");
+  if(!el){ // empty deck space = turn the deck over
+    const r=slotStock.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&!won&&!finishing){ if(!drawCard()) {} }
+    return; }
+  const c=+el.dataset.i; const w=where(c);
+  drag={c,x0:e.clientX,y0:e.clientY,moved:false,stack:null,w,base:null,id:e.pointerId};
+  if(w.type!=="stock"&&!won&&!finishing){ const st=stackFrom(c); if(st){ drag.stack=st; drag.base=st.map(k=>posOf(k)); } }
+});
+window.addEventListener("pointermove",e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  const dx=e.clientX-drag.x0, dy=e.clientY-drag.y0;
+  if(!drag.moved&&Math.hypot(dx,dy)>10&&drag.stack){ drag.moved=true; clearGlow(); }
+  if(drag.moved){ drag.stack.forEach((k,n)=>{ const el=cards[k].el, b=drag.base[n];
+      el.classList.add("drag"); el.style.zIndex=2000+n; el.style.transform=`translate(${b.x+dx}px,${b.y+dy}px)`; }); }
+});
+function dropTarget(e,drag){
+  const br=board.getBoundingClientRect(), px=e.clientX-br.left, py=e.clientY-br.top;
+  // use the middle of the card being dragged
+  const b=drag.base[0], cx=b.x+(e.clientX-drag.x0)+L.cw/2, cy=b.y+(e.clientY-drag.y0)+L.ch*.3;
+  const pts=[[cx,cy],[px,py]];
+  for(const [x,y] of pts){
+    for(let i=0;i<7;i++){ const x0=colX(i)-L.gap/2; if(x>=x0&&x<=x0+L.cw+L.gap&&y>=L.tabY-L.ch*.4) return {type:"t",i}; }
+    for(let i=0;i<4;i++){ const x0=colX(3+i)-L.gap/2; if(x>=x0&&x<=x0+L.cw+L.gap&&y<=L.top+L.ch*1.2) return {type:"f",i}; }
+  }
+  return null;
+}
+window.addEventListener("pointerup",e=>{
+  if(!drag||e.pointerId!==drag.id) return;
+  const d=drag; drag=null;
+  if(!d.moved){ tapCard(d.c); return; }
+  d.stack.forEach(k=>cards[k].el.classList.remove("drag"));
+  const t=dropTarget({clientX:e.clientX,clientY:e.clientY},d);
+  const ok = t && !(d.w.type===t.type&&d.w.i===t.i) &&
+    (t.type==="f" ? d.stack.length===1&&canF(d.c,t.i) : canT(d.c,t.i));
+  if(ok) moveStack(d.stack,t); else { render(); if(t) nope(d.c); }
+});
+window.addEventListener("pointercancel",()=>{ if(drag){ drag.stack&&drag.stack.forEach(k=>cards[k].el.classList.remove("drag")); drag=null; render(); } });
+
+/* ---------- buttons ---------- */
+function applyLang(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll("[data-t]").forEach(el=>{ const v=T[lang][el.dataset.t]; if(typeof v==="string") el.textContent=v; });
+  document.getElementById("bLang").textContent=T[lang].lang;
+  document.title=T[lang].title;
+}
+function applySound(){ document.querySelector("#bSnd use").setAttribute("href",soundOn?"#iSnd":"#iMute"); }
+document.getElementById("bNew").onclick=()=>{ audio(); newGame(); };
+document.getElementById("bUndo").onclick=()=>{ if(!history.length||finishing) return; const h=history.pop(); P=h.P; h.up.forEach((u,i)=>cards[i].up=u); won=false; render(); sfx.place(); };
+document.getElementById("bHint").onclick=()=>{ audio(); hint(); };
+document.getElementById("finish").onclick=()=>autoFinish();
+document.getElementById("bAgain").onclick=()=>newGame();
+document.getElementById("bLang").onclick=()=>{ lang=lang==="en"?"vi":"en"; store.set("lang",lang); applyLang(); };
+document.getElementById("bSnd").onclick=()=>{ soundOn=!soundOn; store.set("sound",soundOn); applySound(); if(soundOn){audio(); sfx.home();} };
+document.getElementById("bHelp").onclick=()=>document.getElementById("help").classList.add("show");
+document.getElementById("bHelpOk").onclick=()=>document.getElementById("help").classList.remove("show");
+
+let rz=null;
+window.addEventListener("resize",()=>{ clearTimeout(rz); rz=setTimeout(()=>{ layout(); cards.forEach(c=>c.el.classList.add("instant")); render(); requestAnimationFrame(()=>cards.forEach(c=>c.el.classList.remove("instant"))); },80); });
+
+/* ---------- demo: open with #demo for a nearly finished game (to show the ending quickly) ---------- */
+function demoSetup(){
+  newGame(); history=[]; drawsSinceMove=0;
+  const id=(s,r)=>s*13+r-1;
+  P={stock:[],waste:[id(1,9)],f:[[],[],[],[]],t:[[],[],[],[],[],[],[]]};
+  for(let s=0;s<4;s++) for(let r=1;r<=(s===1?8:9);r++) P.f[s].push(id(s,r));
+  const runs=[[[0,13],[1,12],[3,11],[2,10]],[[1,13],[3,12],[2,11],[0,10]],[[3,13],[2,12],[0,11],[1,10]],[[2,13],[0,12],[1,11],[3,10]]];
+  runs.forEach((run,i)=>run.forEach(([s,r])=>P.t[i+3].push(id(s,r))));
+  cards.forEach(c=>c.up=true);
+  render();
+}
+applyLang(); applySound(); layout();
+if(location.hash==="#demo") setTimeout(demoSetup,50); else if(document.getElementById("ttStart")){ const s0=soundOn; soundOn=false; newGame(); setTimeout(()=>{soundOn=s0;},1700); window.addEventListener("teatime-play",()=>{ if(!history.length) newGame(); },{once:true}); } else newGame();
+// hidden demo start: tap the title 5 times quickly (works where a #demo link can't be used)
+{ let taps=0, tt=null; document.querySelector("header h1").addEventListener("pointerdown",()=>{
+    taps++; clearTimeout(tt); tt=setTimeout(()=>taps=0,1500); if(taps>=5){ taps=0; demoSetup(); } }); }
+// for testing
+window.__sol={get P(){return P}, cards, slotF, slotT, solverHint, hint, tapCard, drawCard, hint, findHint, autoFinish, get won(){return won}, newGameSeed(s){SEEDS.length=0;SEEDS.push(s);newGame();}};
+})();
+</script>
+</body>
+</html>
