@@ -24,13 +24,13 @@
 
   /* header */
   header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px 4px}
-  header h1{margin:0;font-size:clamp(22px,4.5vw,32px);font-weight:800;letter-spacing:.5px;flex:1;
+  header h1{margin:0;font-size:clamp(22px,min(4.5vw,4.4vh),40px);font-weight:800;letter-spacing:.5px;flex:1;
     text-shadow:0 2px 0 rgba(0,0,0,.25)}
   .pill{appearance:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
-    font-family:inherit;font-weight:700;font-size:clamp(15px,3.4vw,19px);line-height:1;padding:10px 14px;min-height:46px;min-width:46px;
+    font-family:inherit;font-weight:700;font-size:clamp(15px,min(3.4vw,2.6vh),24px);line-height:1;padding:10px 16px;min-height:clamp(46px,6.2vh,64px);min-width:clamp(46px,6.2vh,64px);
     display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
   .pill:active{transform:scale(.95)}
-  .pill svg{width:24px;height:24px}
+  .pill svg{width:clamp(24px,3.2vh,32px);height:clamp(24px,3.2vh,32px)}
 
   /* board */
   #board{position:relative;flex:1;touch-action:none;z-index:2}
@@ -83,10 +83,10 @@
 
   /* bottom bar */
   nav{position:relative;z-index:5;display:flex;gap:10px;padding:10px 12px 14px;background:rgba(0,0,0,.22)}
-  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:70px;cursor:pointer;
-    font-family:inherit;font-weight:800;font-size:clamp(16px,4vw,24px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
+  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:clamp(70px,9.5vh,100px);cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:clamp(16px,min(4vw,3.6vh),32px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
     box-shadow:0 4px 0 rgba(0,0,0,.25);color:#1b1b1b}
-  .big svg{width:28px;height:28px;flex:none}
+  .big svg{width:clamp(28px,3.8vh,40px);height:clamp(28px,3.8vh,40px);flex:none}
   .big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
   .big:disabled{opacity:.45}
   #bNew{background:linear-gradient(180deg,#ffe07a,#ffc531)}
@@ -117,7 +117,7 @@
   @media (prefers-reduced-motion:reduce){.card.nope .inner,.card.hop .inner,.card.pop .inner,#finish.show,.glow{animation:none!important}}
 #board{position:relative;flex:1;touch-action:manipulation;z-index:2}
 .slot.stock{cursor:pointer}
-#tip{position:relative;z-index:3;text-align:center;font-weight:700;font-size:clamp(17px,4.2vw,21px);min-height:28px;padding:0 14px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+#tip{position:relative;z-index:3;text-align:center;font-weight:700;font-size:clamp(17px,min(4.2vw,2.94vh),28px);min-height:28px;padding:0 14px;text-shadow:0 1px 0 rgba(0,0,0,.3)}
 </style>
 </head>
 <body data-game="updown">
@@ -392,7 +392,7 @@ const slotWaste=document.createElement("div"); slotWaste.className="slot"; board
 function layout(){
   const w=board.clientWidth, h=board.clientHeight, gap=10;
   const byW=(w-24-4*gap)/5, byH=(h-36)/5.2;
-  const cw=Math.max(40,Math.floor(Math.min(byW,byH,110))); const ch=Math.round(cw*1.4);
+  const cw=Math.max(40,Math.floor(Math.min(byW,byH,260))); const ch=Math.round(cw*1.4);
   document.documentElement.style.setProperty("--cw",cw+"px");
   L={cw,ch,gap,step:Math.round(ch*.42),left:(w-(5*cw+4*gap))/2,top:6,by:h-ch-8,sx:w/2-cw-18,wx:w/2+18};
   [[slotStock,L.sx],[slotWaste,L.wx]].forEach(([el,x])=>{el.style.width=cw+"px";el.style.height=ch+"px";el.style.left=x+"px";el.style.top=L.by+"px";});
