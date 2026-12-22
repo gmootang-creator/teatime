@@ -160,25 +160,25 @@ header h1{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 header{gap:8px!important;padding-left:10px!important;padding-right:10px!important}
 header .pill{padding-left:11px;padding-right:11px}
 @media (max-width:440px){header h1{visibility:hidden}}
-#ttStart .ttAll{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;display:inline-flex;align-items:center;min-height:52px;padding:0 18px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:17px;text-decoration:none}
+#ttStart .ttAll{position:absolute;top:calc(14px + env(safe-area-inset-top));left:14px;display:inline-flex;align-items:center;min-height:clamp(52px,6.5vh,68px);padding:0 20px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-weight:800;font-size:clamp(17px,2.6vh,24px);text-decoration:none}
 #ttStart{position:fixed;inset:0;z-index:99990;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 20px calc(24px + env(safe-area-inset-bottom));text-align:center;color:#fff;
   font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:radial-gradient(ellipse 120% 80% at 50% 30%,#34b073 0%,#1f8550 55%,#125c37 100%);transition:opacity .4s ease}
 #ttStart::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:radial-gradient(rgba(0,0,0,.35) 1px,transparent 1.2px);background-size:5px 5px}
 #ttStart.hide{opacity:0;pointer-events:none}
 #ttStart>*{position:relative}
-#ttStart .ttLogo{width:auto;height:min(34vh,300px);max-width:80vw;object-fit:contain}
+#ttStart .ttLogo{width:auto;height:min(30vh,420px);max-width:80vw;object-fit:contain}
 #ttHome{gap:4px;padding:6px 12px 6px 10px}
 #ttHome b{font-size:24px;line-height:1}
 #ttCup{height:34px;width:auto;flex:none}
 #ttHome .ttMenuWord{display:none}
 @media (min-width:600px){#ttHome .ttMenuWord{display:inline}}
-#ttStart h1{margin:4px 0 0;font-size:clamp(38px,11vw,60px);font-weight:900;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.25)}
-#ttStart .ttSub{margin:0;font-size:clamp(18px,4.8vw,23px);opacity:.92;max-width:420px}
-#ttStart .ttPlay{appearance:none;border:0;border-radius:22px;min-height:84px;width:min(86vw,360px);margin-top:10px;cursor:pointer;
-  background:linear-gradient(180deg,#ffe07a,#ffc531);color:#1b1b1b;font-family:inherit;font-weight:900;font-size:clamp(28px,8vw,36px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+#ttStart h1{margin:4px 0 0;font-size:clamp(38px,min(11vw,8.5vh),96px);font-weight:900;line-height:1.05;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+#ttStart .ttSub{margin:0;font-size:clamp(18px,min(4.8vw,3.4vh),34px);opacity:.92;max-width:min(90vw,760px)}
+#ttStart .ttPlay{appearance:none;border:0;border-radius:22px;min-height:clamp(84px,11vh,120px);width:min(86vw,max(360px,46vh),560px);margin-top:10px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe07a,#ffc531);color:#1b1b1b;font-family:inherit;font-weight:900;font-size:clamp(28px,min(8vw,5.6vh),56px);box-shadow:0 6px 0 rgba(0,0,0,.25)}
 #ttStart .ttPlay:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
-#ttStart .ttMenu{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:min(92vw,420px)}
-#ttStart .ttMenu button{appearance:none;border:0;border-radius:999px;min-height:56px;padding:0 20px;flex:1 1 auto;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-weight:800;font-size:clamp(16px,4.2vw,19px)}
+#ttStart .ttMenu{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:min(92vw,max(420px,56vh),660px)}
+#ttStart .ttMenu button{appearance:none;border:0;border-radius:999px;min-height:clamp(56px,7.5vh,80px);padding:0 22px;flex:1 1 auto;cursor:pointer;background:rgba(255,255,255,.18);color:#fff;font-family:inherit;font-weight:800;font-size:clamp(16px,min(4.2vw,3vh),28px)}
 #ttStart .ttMenu button:active{transform:scale(.96)}
 #ttStart .ttBrand{margin-top:8px;font:700 18px Georgia,serif;color:rgba(255,247,232,.8);letter-spacing:.5px}
 @media (prefers-reduced-motion:reduce){#ttIntro,#ttStart{transition:none}}
