@@ -25,13 +25,13 @@
 
   /* header */
   header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px 4px}
-  header h1{margin:0;font-size:clamp(22px,4.5vw,32px);font-weight:800;letter-spacing:.5px;flex:1;
+  header h1{margin:0;font-size:clamp(22px,min(4.5vw,3.15vh),43px);font-weight:800;letter-spacing:.5px;flex:1;
     text-shadow:0 2px 0 rgba(0,0,0,.25)}
   .pill{appearance:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
-    font-family:inherit;font-weight:700;font-size:clamp(15px,3.4vw,19px);line-height:1;padding:10px 14px;min-height:46px;min-width:46px;
+    font-family:inherit;font-weight:700;font-size:clamp(15px,min(3.4vw,2.38vh),26px);line-height:1;padding:10px 14px;min-height:clamp(46px,6.2vh,64px);min-width:clamp(46px,6.2vh,64px);
     display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
   .pill:active{transform:scale(.95)}
-  .pill svg{width:24px;height:24px}
+  .pill svg{width:clamp(24px,3.2vh,32px);height:clamp(24px,3.2vh,32px)}
 
   /* board */
   #board{position:relative;flex:1;touch-action:none;z-index:2}
@@ -84,10 +84,10 @@
 
   /* bottom bar */
   nav{position:relative;z-index:5;display:flex;gap:10px;padding:10px 12px 14px;background:rgba(0,0,0,.22)}
-  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:70px;cursor:pointer;
-    font-family:inherit;font-weight:800;font-size:clamp(16px,4vw,24px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
+  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:clamp(70px,9.5vh,100px);cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:clamp(16px,min(4vw,2.8vh),32px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
     box-shadow:0 4px 0 rgba(0,0,0,.25);color:#1b1b1b}
-  .big svg{width:28px;height:28px;flex:none}
+  .big svg{width:clamp(28px,3.8vh,40px);height:clamp(28px,3.8vh,40px);flex:none}
   .big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
   .big:disabled{opacity:.45}
   #bNew{background:linear-gradient(180deg,#ffe07a,#ffc531)}
@@ -95,12 +95,12 @@
   #bHint{background:linear-gradient(180deg,#bfe9ff,#7cd0ff)}
 
   #finish{position:absolute;left:50%;bottom:110px;transform:translateX(-50%) scale(.9);z-index:50;opacity:0;pointer-events:none;
-    transition:.3s;background:linear-gradient(180deg,#ffe07a,#ffbe1a);color:#1b1b1b;font-family:inherit;font-weight:900;font-size:clamp(20px,4.6vw,26px);line-height:1;
+    transition:.3s;background:linear-gradient(180deg,#ffe07a,#ffbe1a);color:#1b1b1b;font-family:inherit;font-weight:900;font-size:clamp(20px,min(4.6vw,3.22vh),35px);line-height:1;
     border:0;border-radius:999px;padding:20px 30px;box-shadow:0 6px 0 rgba(0,0,0,.25),0 0 30px rgba(255,207,63,.7)}
   #finish.show{opacity:1;pointer-events:auto;transform:translateX(-50%) scale(1);animation:pulse 1.2s infinite}
 
   #toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);z-index:60;opacity:0;pointer-events:none;
-    background:rgba(20,20,30,.88);color:#fff;font-family:inherit;font-weight:800;font-size:clamp(18px,4.4vw,24px);line-height:1.3;padding:16px 22px;border-radius:18px;
+    background:rgba(20,20,30,.88);color:#fff;font-family:inherit;font-weight:800;font-size:clamp(18px,min(4.4vw,3.08vh),32px);line-height:1.3;padding:16px 22px;border-radius:18px;
     max-width:88vw;text-align:center;transition:.3s;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   #toast.show{opacity:1;transform:translate(-50%,0)}
 
@@ -110,8 +110,8 @@
   .panel{background:#fffdf6;color:#1f1f1f;border-radius:26px;padding:28px 26px 24px;width:min(88vw,460px);text-align:center;
     box-shadow:0 20px 50px rgba(0,0,0,.4);transform:scale(.85);transition:.35s cubic-bezier(.2,1.4,.4,1)}
   .overlay.show .panel{transform:scale(1)}
-  .panel h2{margin:6px 0 8px;font-size:clamp(28px,7vw,40px);font-weight:900;color:#1f7a49}
-  .panel p{margin:0 0 20px;font-size:clamp(18px,4.6vw,23px);line-height:1.45}
+  .panel h2{margin:6px 0 8px;font-size:clamp(28px,min(7vw,4.9vh),54px);font-weight:900;color:#1f7a49}
+  .panel p{margin:0 0 20px;font-size:clamp(18px,min(4.6vw,3.22vh),31px);line-height:1.45}
   .panel .big{width:100%;flex:none}
   .stars{font-size:46px;line-height:1;color:#ffb703;text-shadow:0 2px 0 #e08e00}
   #confetti{position:fixed;inset:0;z-index:70;pointer-events:none}
@@ -348,9 +348,9 @@ function dealSeed(seed){
 let L = {};
 function layout(){
   const W=board.clientWidth, H=board.clientHeight;
-  const pad=Math.max(8,W*.02), gap=Math.max(5,W*.014);
+  const pad=Math.max(5,W*.012), gap=Math.max(4,W*.011);
   let cw=(W-2*pad-6*gap)/7;
-  cw=Math.min(cw,(H-2*pad-2.6*gap)/(1.4*3.7), 150);
+  cw=Math.min(cw,(H-2*pad-2.6*gap)/(1.4*3.7), 280);
   const ch=cw*1.4, left=(W-(7*cw+6*gap))/2;
   L={W,H,pad,gap,cw,ch,left,top:pad,tabY:pad+ch+gap*2.6};
   board.style.setProperty("--cw",cw+"px");
