@@ -24,13 +24,13 @@
 
   /* header */
   header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px 4px}
-  header h1{margin:0;font-size:clamp(22px,4.5vw,32px);font-weight:800;letter-spacing:.5px;flex:1;
+  header h1{margin:0;font-size:clamp(22px,min(4.5vw,4.4vh),40px);font-weight:800;letter-spacing:.5px;flex:1;
     text-shadow:0 2px 0 rgba(0,0,0,.25)}
   .pill{appearance:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
-    font-family:inherit;font-weight:700;font-size:clamp(15px,3.4vw,19px);line-height:1;padding:10px 14px;min-height:46px;min-width:46px;
+    font-family:inherit;font-weight:700;font-size:clamp(15px,min(3.4vw,2.6vh),24px);line-height:1;padding:10px 16px;min-height:clamp(46px,6.2vh,64px);min-width:clamp(46px,6.2vh,64px);
     display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
   .pill:active{transform:scale(.95)}
-  .pill svg{width:24px;height:24px}
+  .pill svg{width:clamp(24px,3.2vh,32px);height:clamp(24px,3.2vh,32px)}
 
   /* board */
   #board{position:relative;flex:1;touch-action:none;z-index:2}
@@ -83,10 +83,10 @@
 
   /* bottom bar */
   nav{position:relative;z-index:5;display:flex;gap:10px;padding:10px 12px 14px;background:rgba(0,0,0,.22)}
-  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:70px;cursor:pointer;
-    font-family:inherit;font-weight:800;font-size:clamp(16px,4vw,24px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
+  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:clamp(70px,9.5vh,100px);cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:clamp(16px,min(4vw,3.6vh),32px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
     box-shadow:0 4px 0 rgba(0,0,0,.25);color:#1b1b1b}
-  .big svg{width:28px;height:28px;flex:none}
+  .big svg{width:clamp(28px,3.8vh,40px);height:clamp(28px,3.8vh,40px);flex:none}
   .big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
   .big:disabled{opacity:.45}
   #bNew{background:linear-gradient(180deg,#ffe07a,#ffc531)}
@@ -125,7 +125,7 @@
 .cell.last{background:#fff3c9}
 .cell.win{background:#ffe07a;animation:pulse 1s ease-in-out infinite}
 .cell.glow{box-shadow:inset 0 0 0 4px #ffcf3f;background:#fffbe6}
-#tip{min-height:30px;text-align:center;font-weight:700;font-size:clamp(17px,4.4vw,21px);text-shadow:0 1px 0 rgba(0,0,0,.3);padding:0 10px}
+#tip{min-height:30px;text-align:center;font-weight:700;font-size:clamp(17px,min(4.4vw,3.08vh),28px);text-shadow:0 1px 0 rgba(0,0,0,.3);padding:0 10px}
 #tip b.x{color:#ffb3b3}#tip b.o{color:#bcd8ff}
 </style>
 </head>
@@ -404,7 +404,7 @@ const sym=["","X","O"];
 function modes(){ modesEl.innerHTML=`<button class="pill${level==="easy"?" sel":""}" data-l="easy">${TT.t("easy")}</button><button class="pill${level==="classic"?" sel":""}" data-l="classic">${TT.t("classic")}</button><button class="pill${mode==="cpu"?" sel":""}" data-m="cpu">${TT.t("vsCpu")}</button><button class="pill${mode==="two"?" sel":""}" data-m="two">${TT.t("two")}</button>`;
   modesEl.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ level=b.dataset.l; TT.store.set("level",level); modes(); newGame(); });
   modesEl.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ mode=b.dataset.m; TT.store.set("mode",mode); modes(); newGame(); }); }
-function fit(){ const st=document.getElementById("stage"); const w=Math.min(st.clientWidth-32,600), h=st.clientHeight-140; const cs=Math.floor(Math.min(w/N,h/N)); document.documentElement.style.setProperty("--cs",Math.max(24,cs)+"px"); }
+function fit(){ const st=document.getElementById("stage"); const w=st.clientWidth-20, h=st.clientHeight-document.getElementById("modes").offsetHeight-document.getElementById("tip").offsetHeight-40; const cs=Math.floor(Math.min(w/N,h/N)); document.documentElement.style.setProperty("--cs",Math.max(24,cs)+"px"); }
 function newGame(){
   N=level==="easy"?8:12; K=level==="easy"?4:5; B=new Array(N*N).fill(0); turn=1; hist=[]; done=false; busy=false; moved=false; lastMove=-1;
   gridEl.style.gridTemplateColumns=`repeat(${N},var(--cs))`; gridEl.innerHTML=""; cells=[];
