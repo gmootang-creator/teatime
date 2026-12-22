@@ -24,13 +24,13 @@
 
   /* header */
   header{position:relative;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 14px 4px}
-  header h1{margin:0;font-size:clamp(22px,4.5vw,32px);font-weight:800;letter-spacing:.5px;flex:1;
+  header h1{margin:0;font-size:clamp(22px,min(4.5vw,4.4vh),40px);font-weight:800;letter-spacing:.5px;flex:1;
     text-shadow:0 2px 0 rgba(0,0,0,.25)}
   .pill{appearance:none;border:0;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;
-    font-family:inherit;font-weight:700;font-size:clamp(15px,3.4vw,19px);line-height:1;padding:10px 14px;min-height:46px;min-width:46px;
+    font-family:inherit;font-weight:700;font-size:clamp(15px,min(3.4vw,2.6vh),24px);line-height:1;padding:10px 16px;min-height:clamp(46px,6.2vh,64px);min-width:clamp(46px,6.2vh,64px);
     display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
   .pill:active{transform:scale(.95)}
-  .pill svg{width:24px;height:24px}
+  .pill svg{width:clamp(24px,3.2vh,32px);height:clamp(24px,3.2vh,32px)}
 
   /* board */
   #board{position:relative;flex:1;touch-action:none;z-index:2}
@@ -83,10 +83,10 @@
 
   /* bottom bar */
   nav{position:relative;z-index:5;display:flex;gap:10px;padding:10px 12px 14px;background:rgba(0,0,0,.22)}
-  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:70px;cursor:pointer;
-    font-family:inherit;font-weight:800;font-size:clamp(16px,4vw,24px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
+  .big{flex:1;appearance:none;border:0;border-radius:18px;min-height:clamp(70px,9.5vh,100px);cursor:pointer;
+    font-family:inherit;font-weight:800;font-size:clamp(16px,min(4vw,3.6vh),32px);line-height:1.1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:8px;
     box-shadow:0 4px 0 rgba(0,0,0,.25);color:#1b1b1b}
-  .big svg{width:28px;height:28px;flex:none}
+  .big svg{width:clamp(28px,3.8vh,40px);height:clamp(28px,3.8vh,40px);flex:none}
   .big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
   .big:disabled{opacity:.45}
   #bNew{background:linear-gradient(180deg,#ffe07a,#ffc531)}
@@ -128,15 +128,15 @@
 .tok.p1{background:radial-gradient(circle at 35% 30%,#ff8a8a,#d0242b)}
 .tok.p2{background:radial-gradient(circle at 35% 30%,#8ec5ff,#1f5fb4)}
 #row{display:flex;align-items:center;gap:14px}
-.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(17px,4.4vw,21px);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.2)}
+.who{display:flex;align-items:center;gap:8px;font-weight:800;font-size:clamp(17px,min(4.4vw,3.08vh),28px);padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.2)}
 .who.turn{background:#ffcf3f;color:#1b1b1b}
 .who i{width:18px;height:18px;border-radius:50%;border:2px solid #fff}
 #die{width:64px;height:64px;border-radius:14px;background:#fffdf6;box-shadow:0 4px 0 rgba(0,0,0,.25);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:8px;box-sizing:border-box}
 #die span{width:12px;height:12px;border-radius:50%;margin:auto;background:transparent}
 #die span.on{background:#1c1c28}
 #die.roll{animation:wiggle .4s ease}
-#tip{min-height:28px;text-align:center;font-weight:700;font-size:clamp(17px,4.4vw,21px);text-shadow:0 1px 0 rgba(0,0,0,.3)}
-#bRoll{background:linear-gradient(180deg,#ffe07a,#ffc531);font-size:clamp(22px,6vw,28px)}
+#tip{min-height:28px;text-align:center;font-weight:700;font-size:clamp(17px,min(4.4vw,3.08vh),28px);text-shadow:0 1px 0 rgba(0,0,0,.3)}
+#bRoll{background:linear-gradient(180deg,#ffe07a,#ffc531);font-size:clamp(22px,min(6vw,4.2vh),38px)}
 </style>
 </head>
 <body data-game="thangtre">
@@ -426,7 +426,7 @@ function drawOver(){ const s=bw/N; let h="";
     h+=`<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#e8603c" stroke-width="${s*0.22}" stroke-linecap="round" opacity=".85"/><path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="#ffd0bd" stroke-width="${s*0.06}" stroke-linecap="round" stroke-dasharray="${s*0.12} ${s*0.12}"/><circle cx="${x1}" cy="${y1}" r="${s*0.14}" fill="#c4452a"/>`; }
   over.setAttribute("viewBox",`0 0 ${bw} ${bw}`); over.innerHTML=h; }
 function placeTok(){ const s=bw/N, t=s*0.52; [[T1,pos[1],-0.16],[T2,pos[2],0.16]].forEach(([el,p,off])=>{ const [x,y]=centre(p); el.style.left=(x-t/2+off*s)+"px"; el.style.top=(y-t/2)+"px"; }); }
-function fit(){ const st=document.getElementById("stage"); bw=Math.floor(Math.min(st.clientWidth-32,st.clientHeight-170,560)); document.documentElement.style.setProperty("--bw",bw+"px"); drawOver(); if(pos) placeTok(); }
+function fit(){ const st=document.getElementById("stage"); bw=Math.floor(Math.min(st.clientWidth-20,st.clientHeight-["modes","row","tip"].reduce((s,id)=>s+document.getElementById(id).offsetHeight,0)-46,1400)); document.documentElement.style.setProperty("--bw",bw+"px"); drawOver(); if(pos) placeTok(); }
 function showDie(n){ const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}[n]||[]; die.innerHTML=Array.from({length:9},(_,i)=>`<span class="${P.includes(i)?"on":""}"></span>`).join(""); }
 const name=p=>mode==="cpu"?(p===1?TT.t("you"):TT.t("cpu")):(p===1?TT.t("p1"):TT.t("p2"));
 function modes(){ modesEl.innerHTML=`<button class="pill${mode==="cpu"?" sel":""}" data-m="cpu">${TT.t("vsCpu")}</button><button class="pill${mode==="two"?" sel":""}" data-m="two">${TT.t("two")}</button>`;
