@@ -384,12 +384,13 @@ const t = k => (T[lang][k] !== undefined ? T[lang][k] : COMMON[lang][k]);
 let ac = null, quiet = !!document.getElementById("ttStart");
 window.addEventListener("teatime-play",()=>{ quiet=false; },{once:true});
 function audio(){ if(!ac){ try{ ac=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(ac&&ac.state==="suspended") ac.resume(); return ac; }
+window.__tone=(...a)=>tone(...a); window.__snd=()=>soundOn;
 function tone(f,dur,type,vol,delay=0,f2){ if(!soundOn||quiet) return; const a=audio(); if(!a) return;
   const tt=a.currentTime+delay, o=a.createOscillator(), g=a.createGain();
   o.type=type; o.frequency.setValueAtTime(f,tt); if(f2) o.frequency.exponentialRampToValueAtTime(f2,tt+dur);
   g.gain.setValueAtTime(0.0001,tt); g.gain.exponentialRampToValueAtTime(vol,tt+0.012); g.gain.exponentialRampToValueAtTime(0.0001,tt+dur);
   o.connect(g).connect(a.destination); o.start(tt); o.stop(tt+dur+0.05); }
-const sfx = {
+const sfx = window.__sfx = {
   place(){ tone(260,.09,"sine",.22,0,170); },
   flip(){ tone(1100,.04,"triangle",.07); tone(700,.05,"triangle",.06,.03); },
   draw(){ tone(820,.05,"triangle",.08,0,600); },
@@ -587,5 +588,6 @@ window.__g={get S(){return S}, C, fits, movable, play, draw, get done(){return d
   st.insertBefore(b,h);
 })();
 </script>
+<script src="../fx.js?v=1"></script>
 </body>
 </html>
