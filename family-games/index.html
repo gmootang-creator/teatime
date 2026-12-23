@@ -381,10 +381,11 @@ const $=id=>document.getElementById(id);
 /* ---------- sounds ---------- */
 let ac=null;
 function audio(){ if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}} if(ac&&ac.state==="suspended")ac.resume(); return ac; }
+window.__tone=(...a)=>tone(...a); window.__snd=()=>soundOn;
 function tone(f,d,type,vol,delay=0,f2){ if(!soundOn)return; const a=audio(); if(!a)return; const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();
   o.type=type;o.frequency.setValueAtTime(f,t); if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05); }
-const sfx={flip(){tone(1000,.04,"triangle",.07);tone(650,.05,"triangle",.06,.03)}, match(){tone(660,.14,"sine",.16);tone(990,.24,"sine",.14,.09)},
+const sfx=window.__sfx={flip(){tone(1000,.04,"triangle",.07);tone(650,.05,"triangle",.06,.03)}, match(){tone(660,.14,"sine",.16);tone(990,.24,"sine",.14,.09)},
   soft(){tone(330,.16,"sine",.1,0,280)}, win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.3,"sine",.15,i*.12));tone(1047,.8,"triangle",.08,.65)}};
 
 /* the family's voices: played through Web Audio, so they work after taps and timers alike */
@@ -520,5 +521,6 @@ window.__fam={get P(){return P}, get V(){return V}, get M(){return M}, startPhot
   st.insertBefore(b,h);
 })();
 </script>
+<script src="../fx.js?v=1"></script>
 </body>
 </html>
