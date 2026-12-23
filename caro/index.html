@@ -532,7 +532,7 @@ function put(i){
   turn=3-turn; prompt();
   if(mode==="cpu"&&turn===2){ busy=true; setTimeout(()=>{ busy=false; if(!done) put(best(2,true)); },650); }
 }
-function tap(i){ if(done||busy||B[i]) return; if(mode==="cpu"&&turn!==1) return; moved=true; TT.audio(); TT.clearGlow(); put(i); }
+function tap(i){ if(done||busy) return; if(B[i]){ TT.sfx.nope(); return; } if(mode==="cpu"&&turn!==1) return; moved=true; TT.audio(); TT.clearGlow(); put(i); }
 // score a cell for player p: longer open lines are worth much more; blocking the other player counts too
 function lineScore(i,p){ const r=Math.floor(i/N), c=i%N; let tot=0;
   for(const [dr,dc] of DIRS){ let cnt=1, open=0;
@@ -571,6 +571,6 @@ window.__g={get B(){return B}, tap, best, get done(){return done}, get turn(){re
   st.insertBefore(b,h);
 })();
 </script>
-<script src="../fx.js?v=1"></script>
+<script src="../fx.js?v=2"></script>
 </body>
 </html>
