@@ -552,7 +552,7 @@ function startTurn(){
   else { say("cpuTurn"); setTimeout(cpuMove,900); }
 }
 function isOver(){ return !S.big[0]&&!S.big[6]&&S.c[0]===0&&S.c[6]===0; }
-function pick(k){ if(busy||done||S.turn!==1||!BOT.includes(k)||S.c[k]===0) return; moved=true; TT.audio(); sel=k; TT.sfx.flip(); say("dir"); draw(); }
+function pick(k){ if(busy||done||S.turn!==1) return; if(!BOT.includes(k)||S.c[k]===0){ TT.sfx.nope(); return; } moved=true; TT.audio(); sel=k; TT.sfx.flip(); say("dir"); draw(); }
 // on screen the bottom row runs 11..7 left→right, so "right" is index -1 there; the top row runs 1..5, so "right" is +1
 function stepFor(k,right){ return BOT.includes(k)?(right?-1:1):(right?1:-1); }
 document.getElementById("bL").onclick=()=>{ if(sel!==null){ const k=sel; sel=null; play(k,stepFor(k,false)); } };
@@ -617,6 +617,6 @@ window.__g={get S(){return S}, pick, play:(k,d)=>play(k,d), get busy(){return bu
   st.insertBefore(b,h);
 })();
 </script>
-<script src="../fx.js?v=1"></script>
+<script src="../fx.js?v=2"></script>
 </body>
 </html>
