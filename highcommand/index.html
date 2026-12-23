@@ -212,6 +212,7 @@
 .bs b{display:block;font-size:clamp(16px,2.2vh,21px)}
 .bs .n{font-size:clamp(34px,6vh,60px);font-weight:900;line-height:1.1}
 .bs.al .n{color:#1f5852}.bs.ax .n{color:#5b4b3e}
+.bs .bd{font-size:clamp(14px,1.9vh,17px);color:#7a5a3a;font-weight:700;line-height:1.35;margin-top:6px;border-top:1px dashed #e0d3b4;padding-top:5px}
 .vs{font-family:'Fraunces',Georgia,serif;font-weight:800;font-size:28px;color:#7a5a3a}
 .dice{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:6px}
 .die{width:30px;height:30px;border-radius:6px;background:#fff;box-shadow:inset 0 0 0 2px #9a8a70;display:grid;place-items:center;font-weight:900;font-size:17px;color:#6b6b6b}
@@ -262,10 +263,11 @@ header{padding-top:12px!important}
 .ix.ten .rk2{font-size:calc(var(--cw)*.23);letter-spacing:-.08em}
 .ix svg{width:calc(var(--cw)*.15);height:calc(var(--cw)*.15)}
 .ix.br{left:auto;top:auto;right:3%;bottom:3%;transform:rotate(180deg)}
-.ix.onart{display:none!important;left:2.5%;top:2.5%;width:15.5%;padding:2% 0 3%;background:#f8f1e1;border-radius:0 0 8px 0}
+.ix.onart{display:none!important;left:1.5%;top:1.5%;width:24%;padding:3% 0 4%;background:#f6eedb;border-radius:8px 0 10px 0}
+#board.bigc.smallc .ix.onart{display:block!important}
 .ix.onart.br{left:auto;top:auto;right:2.5%;bottom:2.5%;border-radius:0 0 8px 0}
-.ix.onart .rk2{font-size:calc(var(--cw)*.2)}
-.ix.onart svg{width:calc(var(--cw)*.13);height:calc(var(--cw)*.13)}
+.ix.onart .rk2{font-size:calc(var(--cw)*.27)}
+.ix.onart svg{width:calc(var(--cw)*.17);height:calc(var(--cw)*.17)}
 .pips{position:absolute;left:35%;right:35%;top:19%;bottom:19%}
 .pips svg{position:absolute;width:calc(var(--cw)*.17);height:calc(var(--cw)*.17);transform:translate(-50%,-50%)}
 .pips svg.flip{transform:translate(-50%,-50%) rotate(180deg)}
@@ -322,7 +324,9 @@ nav{background:rgba(0,0,0,.16)!important}
 .pill.sel{background:#e6b450!important;color:#2a2214!important}
 #win .panel.tea .stars{display:none!important}
 .card{container-type:inline-size}
-@container (min-width:96px){ .tl,.mid{display:none!important} .ix,.pips,.art{display:block!important} }
+@container (min-width:40px){ .tl,.mid{display:none!important} .ix,.pips,.art{display:block!important} .ix.onart{display:none!important} }
+@container (min-width:40px) and (max-width:109px){ .ix.onart{display:block!important} }
+.card .ix.onart .rk2{font-size:27cqw!important}.card .ix.onart.ten .rk2{font-size:23cqw!important}.card .ix.onart svg{width:17cqw!important;height:17cqw!important}
 #bHigh{background:linear-gradient(180deg,#f4c45c,#e2a032)!important;border:2px solid #b8832c!important;color:#2a2214!important}
 #bLow{background:linear-gradient(180deg,#33766d,#285f58)!important;border:2px solid #4f8d84!important;color:#f3ead6!important}
 #bHint2{background:linear-gradient(180deg,#fbf7ec,#efe7d3)!important;border:2px solid #d4c7a6!important;color:#1e3d48!important}
@@ -766,7 +770,7 @@ const W = {
   undone:"Undone. Take your time.",noUndo:"Nothing to undo yet.",
   saved:"Welcome back. Your campaign carries on.",
   aiLog:{att:(a,b)=>"The enemy attacked "+b+" from "+a+"."},
-  sceneT:"Briefing",youS:"You",themS:"Enemy",depot:"Command<br>Depot"},
+  sceneT:"Briefing",bd:{troops:n=>n+(n===1?" troop":" troops"),guard:"− 1 stays to guard",cards:n=>"+ "+n+" from cards",landing:"+ 1 landings bonus",terrain:t=>"+ 1 "+t.split(" /")[0].toLowerCase()+" (hard to attack)",fort:n=>"+ "+n+" fort",ko:n=>"− "+n+" knocked out first",ign:"Terrain and forts ignored",hardHit:t=>t.split(" /")[0]+": you hit on 5–6"},youS:"You",themS:"Enemy",depot:"Command<br>Depot"},
  vi:{title:"Bộ Tư Lệnh Toàn Cầu '42",endTurn:"Hết lượt",setupT:"Chiến dịch của bạn",qOpp:"Bạn sẽ chơi với ai?",qRules:"Luật chơi nào?",start:"Bắt đầu chiến dịch",cancel:"Chơi tiếp",
   keep:"Giữ lại dùng sau",cont:"Tiếp tục",again:"Chơi lại",look:"Xem bản đồ",
   oSolo:"Chiến dịch một mình",oSoloS:"Giải phóng bản đồ theo nhịp của bạn. Quân địch giữ vùng của chúng và mạnh lên một chút mỗi Hồi, nhưng không bao giờ tấn công bạn.",
@@ -848,7 +852,7 @@ const W = {
   undone:"Đã quay lại. Cứ từ từ.",noUndo:"Chưa có gì để quay lại.",
   saved:"Chào mừng trở lại. Chiến dịch tiếp tục.",
   aiLog:{att:(a,b)=>"Địch đã tấn công "+b+" từ "+a+"."},
-  sceneT:"Báo cáo",youS:"Ta",themS:"Địch",depot:"Kho<br>Chỉ Huy"}
+  sceneT:"Báo cáo",bd:{troops:n=>n+" quân",guard:"− 1 ở lại canh giữ",cards:n=>"+ "+n+" từ thẻ bài",landing:"+ 1 thưởng đổ bộ",terrain:t=>"+ 1 địa hình khó ("+t.split(" /")[0]+")",fort:n=>"+ "+n+" công sự",ko:n=>"− "+n+" bị diệt trước",ign:"Bỏ qua địa hình và công sự",hardHit:t=>t.split(" /")[0]+": bạn trúng khi được 5–6"},youS:"Ta",themS:"Địch",depot:"Kho<br>Chỉ Huy"}
 };
 const t=k=>TT.t(k);
 const L=()=>W[TT.lang]||W.en;
@@ -963,10 +967,13 @@ function askAttack(from,to){
   const Lx=L(); $("btT").textContent=Lx.attackQ(REG[from][0],REG[to][0]);
   $("btImg").style.backgroundImage=`url(${IMG(S3(sceneFor(to,0)))})`;
   let body="";
-  if(S.rules==="gentle"){ const f=gentleForces(from,to,"al");
-    body=sides(Lx.yourForce,f.A,REG[from][0],Lx.theirForce,f.D,REG[to][0])+`<p class="res${f.A>=f.D?"":" lose"}">${f.A>=f.D?Lx.willWin:Lx.willLose}</p>`; }
+  if(S.rules==="gentle"){ const f=gentleForces(from,to,"al"), B=Lx.bd, p=S.pend;
+    const a=[B.troops(S.u[from]),B.guard]; if(p.atk) a.push(B.cards(p.atk)); if(p.rr) a.push(B.cards(1)); if(to===1&&act()>=4) a.push(B.landing);
+    const d=[B.troops(S.u[to])]; if(!p.ign&&REG[to][7]) d.push(B.terrain(REG[to][4])); if(!p.ign&&S.fort[to]) d.push(B.fort(S.fort[to])); if(p.auto) d.push(B.ko(Math.min(p.auto,S.u[to])));
+    const sumA=`<div class="bd">${a.join("<br>")}</div>`, sumD=`<div class="bd">${d.join("<br>")}${p.ign&&(REG[to][7]||S.fort[to])?"<br>"+B.ign:""}</div>`;
+    body=sides(Lx.yourForce,f.A,REG[from][0]+sumA,Lx.theirForce,f.D,REG[to][0]+sumD)+`<p class="res${f.A>=f.D?"":" lose"}">${f.A>=f.D?Lx.willWin:Lx.willLose}</p>`; }
   else { const att=S.u[from]-1, dice=att+S.pend.atk+(to===1&&act()>=4?1:0), h=hitOn(to,S.pend.ign);
-    body=sides(Lx.yourForce,att,REG[from][0],Lx.theirForce,S.u[to],REG[to][0])+`<p class="rd">${Lx.mOdds(dice,h)}</p>`; }
+    const B=Lx.bd; body=sides(Lx.yourForce,att,REG[from][0]+`<div class="bd">${B.troops(S.u[from])}<br>${B.guard}</div>`,Lx.theirForce,S.u[to],REG[to][0]+`<div class="bd">${B.troops(S.u[to])}${REG[to][7]&&!S.pend.ign?"<br>"+B.hardHit(REG[to][4]):""}</div>`)+`<p class="rd">${Lx.mOdds(dice,h)}</p>`; }
   body+=pendLine();
   $("btBody").innerHTML=body;
   $("btBtns").innerHTML=`<button class="btn" id="bGo">${Lx.attack}</button><button class="btn lt" id="bNo">${Lx.notNow}</button>`;
