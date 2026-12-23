@@ -151,10 +151,11 @@ header{padding-top:12px!important}
 .ix.ten .rk2{font-size:calc(var(--cw)*.23);letter-spacing:-.08em}
 .ix svg{width:calc(var(--cw)*.15);height:calc(var(--cw)*.15)}
 .ix.br{left:auto;top:auto;right:3%;bottom:3%;transform:rotate(180deg)}
-.ix.onart{display:none!important;left:2.5%;top:2.5%;width:15.5%;padding:2% 0 3%;background:#f8f1e1;border-radius:0 0 8px 0}
+.ix.onart{display:none!important;left:1.5%;top:1.5%;width:24%;padding:3% 0 4%;background:#f6eedb;border-radius:8px 0 10px 0}
+#board.bigc.smallc .ix.onart{display:block!important}
 .ix.onart.br{left:auto;top:auto;right:2.5%;bottom:2.5%;border-radius:0 0 8px 0}
-.ix.onart .rk2{font-size:calc(var(--cw)*.2)}
-.ix.onart svg{width:calc(var(--cw)*.13);height:calc(var(--cw)*.13)}
+.ix.onart .rk2{font-size:calc(var(--cw)*.27)}
+.ix.onart svg{width:calc(var(--cw)*.17);height:calc(var(--cw)*.17)}
 .pips{position:absolute;left:35%;right:35%;top:19%;bottom:19%}
 .pips svg{position:absolute;width:calc(var(--cw)*.17);height:calc(var(--cw)*.17);transform:translate(-50%,-50%)}
 .pips svg.flip{transform:translate(-50%,-50%) rotate(180deg)}
@@ -211,7 +212,9 @@ nav{background:rgba(0,0,0,.16)!important}
 .pill.sel{background:#e6b450!important;color:#2a2214!important}
 #win .panel.tea .stars{display:none!important}
 .card{container-type:inline-size}
-@container (min-width:96px){ .tl,.mid{display:none!important} .ix,.pips,.art{display:block!important} }
+@container (min-width:40px){ .tl,.mid{display:none!important} .ix,.pips,.art{display:block!important} .ix.onart{display:none!important} }
+@container (min-width:40px) and (max-width:109px){ .ix.onart{display:block!important} }
+.card .ix.onart .rk2{font-size:27cqw!important}.card .ix.onart.ten .rk2{font-size:23cqw!important}.card .ix.onart svg{width:17cqw!important;height:17cqw!important}
 #bHigh{background:linear-gradient(180deg,#f4c45c,#e2a032)!important;border:2px solid #b8832c!important;color:#2a2214!important}
 #bLow{background:linear-gradient(180deg,#33766d,#285f58)!important;border:2px solid #4f8d84!important;color:#f3ead6!important}
 #bHint2{background:linear-gradient(180deg,#fbf7ec,#efe7d3)!important;border:2px solid #d4c7a6!important;color:#1e3d48!important}
@@ -416,12 +419,12 @@ function makeCard(s,r,parent){
   else if (r>10) mid=`<div class="mid"><div class="court ${col}"><svg><use href="#s${s}"/></svg><b>${RANKS[r]}</b></div></div>`;
   else mid=`<div class="mid ${col}"><svg><use href="#s${s}"/></svg></div>`;
   const ix=`<span class="rk2">${RANKS[r]}</span><svg><use href="#s${s}"/></svg>`;
-  const pic=(r===1||r>10);
+  const pic=true;
   const big=pic?`<div class="art" style="background-image:url(../solitaire/cards/${RANKS[r]}${"SHDC"[s]}.webp)"></div>`
     :`<div class="pips ${col}">${PIPS[r].map(([x,y])=>`<svg class="${y>50?"flip":""}" style="left:${x}%;top:${y}%"><use href="#s${s}"/></svg>`).join("")}</div>`;
   el.innerHTML=`<div class="inner"><div class="face back"></div><div class="face front">
      <div class="tl ${col}"><span class="rk${r===10?" ten":""}">${RANKS[r]}</span><svg><use href="#s${s}"/></svg></div>${mid}${big}
-     ${pic?"":`<div class="ix ${col}${r===10?" ten":""}">${ix}</div><div class="ix br ${col}${r===10?" ten":""}">${ix}</div>`}</div></div>`;
+     <div class="ix onart ${col}${r===10?" ten":""}">${ix}</div></div></div>`;
   el.setAttribute("aria-label",RANKS[r]+" "+["♠","♥","♦","♣"][s]);
   if(parent) parent.appendChild(el);
   return {s,r,red,el};
@@ -575,7 +578,7 @@ window.__g={get S(){return S}, C, fits, movable, play, draw, get done(){return d
 </script>
 <script>
 (function(){ const st=document.getElementById("ttStart");
-  "AJQK".split("").forEach(r=>"SHDC".split("").forEach(u=>{ (new Image()).src="../solitaire/cards/"+r+u+".webp"; })); (new Image()).src="../solitaire/cards/back.webp";
+  ["A","2","3","4","5","6","7","8","9","10","J","Q","K"].forEach(r=>"SHDC".split("").forEach(u=>{ (new Image()).src="../solitaire/cards/"+r+u+".webp"; })); (new Image()).src="../solitaire/cards/back.webp";
   document.getElementById("bAllG").onclick=()=>{ document.getElementById("win").classList.remove("show");
     const a=document.getElementById("ttAll"); if(a&&a.style.display!=="none"){ location.href=a.getAttribute("href"); return; }
     const h=document.getElementById("ttHome"); if(h) h.click(); };
@@ -588,6 +591,6 @@ window.__g={get S(){return S}, C, fits, movable, play, draw, get done(){return d
   st.insertBefore(b,h);
 })();
 </script>
-<script src="../fx.js?v=1"></script>
+<script src="../fx.js?v=2"></script>
 </body>
 </html>
