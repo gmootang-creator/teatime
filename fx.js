@@ -45,7 +45,7 @@
   wrap("match",()=>{ magic(); buzz([25,40,25]); const el=at(); later(()=>{ burst(centre(el),26); glowEl(el);
       document.querySelectorAll(".card.matched,.card.done,.mc.done").forEach((m,i)=>{ if(i<2) burst(centre(m),12); }); },160); });
   wrap("suit",()=>{ buzz([30,40,30,40,60]); burst({x:innerWidth/2,y:innerHeight/2,w:220,h:220},60,true); });
-  wrap("place",()=>{ buzz(12); const el=at(); later(()=>burst(centre(el),8),90); });
+  wrap("place",()=>{ tone(620,.07,"triangle",.16); tone(930,.12,"sine",.10,.035); tone(1240,.14,"sine",.05,.07); buzz(12); const el=at(); later(()=>burst(centre(el),8),90); });
   wrap("flip",()=>buzz(8));
   wrap("draw",()=>buzz(8));
   wrap("nope",()=>{ buzz([40,30,40]); shake(at()); });
