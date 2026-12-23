@@ -203,7 +203,7 @@ nav{background:rgba(0,0,0,.16)!important}
 #ttStart .ttPlay{background:linear-gradient(180deg,#f4c45c,#e2a032)!important;border:2px solid #b8832c!important;color:#2a2214!important;border-radius:18px!important;font-weight:800!important}
 #ttStart .ttMenu button,#ttStart .ttAll{background:linear-gradient(180deg,#eef5f1,#dcebe4)!important;color:#1e3d48!important;border:2px solid #a9c8bf!important;border-radius:14px!important;font-weight:700!important}
 </style>
-</head>
+<style>#stuckP .panel.tea h2{font-size:clamp(32px,min(8vw,6vh),58px)!important}#stuckP .panel.tea .big{display:block;width:100%;margin-top:12px}#stuckP .panel.tea #bKeepLook{background:transparent!important;border:2px solid #c9b48a!important;color:#5a4a32!important}</style></head>
 <body>
 <!-- Teatime intro (brand scene) -->
 <style>
@@ -341,6 +341,15 @@ header .pill{padding-left:11px;padding-right:11px}
     <div class="btnrow"><button class="big" id="bAgain" data-t="again">Play again</button><button class="big" id="bAllG" data-t="allg">All games</button></div>
   </div>
 </div>
+<div class="overlay" id="stuckP">
+  <div class="panel tea"><svg class="teaP vtl" aria-hidden="true"><use href="#teaVine"/></svg><svg class="teaP vtr" aria-hidden="true"><use href="#teaVine"/></svg><svg class="teaP vbl" aria-hidden="true"><use href="#teaVine"/></svg><svg class="teaP vbr" aria-hidden="true"><use href="#teaVine"/></svg>
+    <h2 data-t="stuckTitle">No moves left</h2>
+    <p id="stuckText"></p>
+    <button class="big" id="bBack" style="background:linear-gradient(180deg,#ffe07a,#ffc531)" data-t="goBack">Go back to where it can still be won</button>
+    <button class="big" id="bNewDeal" style="background:linear-gradient(180deg,#eef5f1,#dcebe4);color:#1e3d48;border:2px solid #a9c8bf" data-t="newDeal">New deal</button>
+    <button class="big" id="bKeepLook" style="background:#eef5f1" data-t="keepLook">Keep looking</button>
+  </div>
+</div>
 <div class="overlay" id="help">
   <div class="panel tea"><svg class="teaP vtl" aria-hidden="true"><use href="#teaVine"/></svg><svg class="teaP vtr" aria-hidden="true"><use href="#teaVine"/></svg><svg class="teaP vbl" aria-hidden="true"><use href="#teaVine"/></svg><svg class="teaP vbr" aria-hidden="true"><use href="#teaVine"/></svg>
     <h2 data-t="helpTitle">How to play</h2>
@@ -360,12 +369,20 @@ const T = {
   en:{title:"Solitaire",new:"New game",undo:"Undo",hint:"Hint",finish:"Finish for me ✨",
       winTitle:"Lovely game!",winText:"You did it! Every card is home.",again:"Play again",allg:"All games",menu:"Menu",stats:(t,m)=>"Time "+t+"  •  Moves "+m,
       helpTitle:"How to play",helpText:"Move every card to the four spaces at the top, starting with the Aces. In the rows below, put cards on the next card up in the other colour. Tap a card and it moves for you.",
-      ok:"OK",tapDeck:"Tap the deck for a new card",stuck:"Stuck? Tap Undo to try another way, or start a new game.",
+      ok:"OK",tapDeck:"Tap the deck for a new card",stuck:"Stuck? Tap Undo to try another way, or start a new game.",stuckTitle:"No moves left",
+      stuckNone:"There are no useful moves left in this deal. Shall we go back a few moves and try a different way?",
+      stuckCant:"This deal can't be finished from here any more. Shall we go back to where it can still be won?",
+      goBack:"Go back to where it can still be won",newDeal:"New deal",keepLook:"Keep looking",finding:"Finding a good place to go back to…",
+      wentBack:n=>"Went back "+n+(n===1?" move":" moves")+". You can still win from here.",
       suitDone:n=>n+" complete!",suits:["Spades","Hearts","Diamonds","Clubs"],lang:"Tiếng Việt"},
   vi:{title:"Xếp bài",new:"Ván mới",undo:"Quay lại",hint:"Gợi ý",finish:"Xếp nốt giúp tôi ✨",
       winTitle:"Ván bài thật hay!",winText:"Bạn đã thắng! Tất cả các lá bài đã về chỗ.",again:"Chơi ván mới",allg:"Tất cả trò chơi",menu:"Menu",stats:(t,m)=>"Thời gian "+t+"  •  "+m+" nước đi",
       helpTitle:"Cách chơi",helpText:"Đưa tất cả lá bài lên bốn ô phía trên, bắt đầu từ lá Át. Ở các cột bên dưới, đặt lá bài lên lá lớn hơn một bậc và khác màu. Chạm vào một lá bài, nó sẽ tự đi.",
-      ok:"Đã hiểu",tapDeck:"Chạm vào bộ bài để lật lá mới",stuck:"Bị kẹt? Chạm Quay lại để thử cách khác, hoặc chơi ván mới.",
+      ok:"Đã hiểu",tapDeck:"Chạm vào bộ bài để lật lá mới",stuck:"Bị kẹt? Chạm Quay lại để thử cách khác, hoặc chơi ván mới.",stuckTitle:"Hết nước đi",
+      stuckNone:"Ván này không còn nước đi nào có ích. Mình quay lại vài bước và thử cách khác nhé?",
+      stuckCant:"Từ đây ván này không thể xếp xong nữa. Mình quay lại chỗ vẫn còn thắng được nhé?",
+      goBack:"Quay lại chỗ vẫn còn thắng được",newDeal:"Ván mới",keepLook:"Xem tiếp",finding:"Đang tìm chỗ để quay lại…",
+      wentBack:n=>"Đã quay lại "+n+" bước. Từ đây bạn vẫn thắng được.",
       suitDone:n=>"Xong chất "+n+"!",suits:["Bích","Cơ","Rô","Chuồn"],lang:"English"}
 };
 const store = {get(k,d){try{const v=localStorage.getItem("sol_"+k);return v===null?d:JSON.parse(v)}catch(e){return d}},
@@ -517,7 +534,7 @@ function moveStack(stack,dest){ // dest {type,i}
   render();
   if(dest.type==="f"){ sfx.home(); popEl(cards[stack[0]].el); if(P.f[dest.i].length===13) suitDone(dest.i); } else sfx.place();
   if(flipped) setTimeout(sfx.flip,140);
-  checkWin();
+  checkWin(); scheduleStuck();
 }
 function bestDest(stack, from){
   const c=stack[0];
@@ -530,7 +547,7 @@ function bestDest(stack, from){
 }
 function drawCard(){
   drawsSinceMove++;
-  if(P.stock.length){ snapshot(); const c=P.stock.pop(); cards[c].up=true; P.waste.push(c); render(); sfx.draw(); return true; }
+  if(P.stock.length){ snapshot(); const c=P.stock.pop(); cards[c].up=true; P.waste.push(c); render(); sfx.draw(); scheduleStuck(); return true; }
   if(P.waste.length){ snapshot(); while(P.waste.length){const c=P.waste.pop(); cards[c].up=false; P.stock.push(c);} render(); sfx.flip(); return true; }
   return false;
 }
@@ -615,6 +632,35 @@ function solverHint(){
   return m.kind==="lf" ? {c:m.c,d:{type:"f",i:fIdx(m.c)}} : {c:m.c,d:{type:"t",i:m.to}};
 }
 
+/* ---------- no moves left ---------- */
+// a move that makes progress: a card goes home, a deck card is played, a card is turned over, a pile is emptied, or a card is freed to go home
+function progressMoves(){
+  for(const c of [...P.stock,...P.waste]){ for(let i=0;i<4;i++) if(canF(c,i)) return true; for(let j=0;j<7;j++) if(canT(c,j)) return true; }
+  for(let ti=0;ti<7;ti++){ const col=P.t[ti]; if(!col.length) continue;
+    const tc=top(col); if(cards[tc].up) for(let i=0;i<4;i++) if(canF(tc,i)) return true;
+    const k=col.findIndex(x=>cards[x].up); if(k<0) continue;
+    for(let k2=k;k2<col.length;k2++){ const c=col[k2];
+      const reveals=k2===k&&k>0, empties=k2===0&&cards[c].r!==13, frees=k2>k&&[0,1,2,3].some(f=>canF(col[k2-1],f));
+      if(!reveals&&!empties&&!frees) continue;
+      for(let j=0;j<7;j++){ if(j===ti) continue; if(P.t[j].length?canT(c,j):(reveals&&cards[c].r===13)) return true; } } }
+  return false;
+}
+let stuckT=null, stuckSeen="";
+function scheduleStuck(){ clearTimeout(stuckT); stuckT=setTimeout(()=>{ if(won||finishing) return;
+  const k=JSON.stringify(P); if(k===stuckSeen) return; if(!progressMoves()){ stuckSeen=k; showStuck(false); } },900); }
+function showStuck(cant){ const tx=T[lang]; document.getElementById("stuckText").textContent=cant?tx.stuckCant:tx.stuckNone;
+  ["bBack","bNewDeal","bKeepLook"].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById("bBack").style.display=history.length?"":"none";
+  document.getElementById("stuckP").classList.add("show"); tone(523,.18,"sine",.09); tone(392,.28,"sine",.08,.16); }
+function undoOne(){ const h=history.pop(); P = h.P; try{ teaMoves=Math.max(0,teaMoves-1); }catch(e){} h.up.forEach((u,i)=>cards[i].up=u); won=false; }
+async function goBack(){
+  const tx=T[lang]; document.getElementById("stuckText").textContent=tx.finding;
+  ["bBack","bNewDeal","bKeepLook"].forEach(id=>document.getElementById(id).disabled=true);
+  let n=0;
+  while(history.length&&n<120){ undoOne(); n++; await new Promise(r=>setTimeout(r,0)); if(solve()!==null) break; }
+  stuckSeen=""; render(); document.getElementById("stuckP").classList.remove("show"); sfx.place(); toast(tx.wentBack(n));
+}
+
 /* ---------- hint ---------- */
 let glowTimer=null;
 function clearGlow(){ document.querySelectorAll(".glow").forEach(e=>e.classList.remove("glow")); }
@@ -646,6 +692,7 @@ let lastHint=null;
 function hint(){
   if(won||finishing) return;
   let h=solverHint();
+  if(h===null&&!won){ showStuck(true); return; }
   if(h===undefined) h=findHint();          // solver ran out of time: use the simple hint
   if(!h){ toast(T[lang].stuck); sfx.nope(); return; }
   lastHint=h.deck?null:h;
@@ -766,10 +813,13 @@ function applyLang(){
 }
 function applySound(){ document.querySelector("#bSnd use").setAttribute("href",soundOn?"#iSnd":"#iMute"); }
 document.getElementById("bNew").onclick=()=>{ audio(); newGame(); };
+document.getElementById("bBack").onclick=()=>{ audio(); goBack(); };
+document.getElementById("bNewDeal").onclick=()=>{ audio(); document.getElementById("stuckP").classList.remove("show"); newGame(); };
+document.getElementById("bKeepLook").onclick=()=>document.getElementById("stuckP").classList.remove("show");
 document.getElementById("bAllG").onclick=()=>{ document.getElementById("win").classList.remove("show");
   const a=document.getElementById("ttAll"); if(a&&a.style.display!=="none"){ location.href=a.getAttribute("href"); return; }
   const h=document.getElementById("ttHome"); if(h) h.click(); };
-document.getElementById("bUndo").onclick=()=>{ if(!history.length||finishing) return; const h=history.pop(); teaMoves=Math.max(0,teaMoves-1); P=h.P; h.up.forEach((u,i)=>cards[i].up=u); won=false; render(); sfx.place(); };
+document.getElementById("bUndo").onclick=()=>{ if(!history.length||finishing) return; const h=history.pop(); teaMoves=Math.max(0,teaMoves-1); P=h.P; h.up.forEach((u,i)=>cards[i].up=u); won=false; render(); sfx.place(); scheduleStuck(); };
 document.getElementById("bHint").onclick=()=>{ audio(); hint(); };
 document.getElementById("finish").onclick=()=>autoFinish();
 document.getElementById("bAgain").onclick=()=>newGame();
@@ -798,7 +848,7 @@ if(location.hash==="#demo") setTimeout(demoSetup,50); else if(document.getElemen
 { let taps=0, tt=null; document.querySelector("header h1").addEventListener("pointerdown",()=>{
     taps++; clearTimeout(tt); tt=setTimeout(()=>taps=0,1500); if(taps>=5){ taps=0; demoSetup(); } }); }
 // for testing
-window.__sol={get P(){return P}, cards, slotF, slotT, solverHint, hint, tapCard, drawCard, hint, findHint, autoFinish, get won(){return won}, newGameSeed(s){SEEDS.length=0;SEEDS.push(s);newGame();}};
+window.__sol={progressMoves, showStuck, goBack, get hist(){return history}, setP(v){P=v}, get P(){return P}, cards, slotF, slotT, solverHint, hint, tapCard, drawCard, hint, findHint, autoFinish, get won(){return won}, newGameSeed(s){SEEDS.length=0;SEEDS.push(s);newGame();}};
 })();
 </script>
 <script>
@@ -812,6 +862,6 @@ window.__sol={get P(){return P}, cards, slotF, slotT, solverHint, hint, tapCard,
     if(w&&!(a&&a.style.display!=="none")){ w.setAttribute("data-t","menu"); w.textContent="Menu"; } },0);
 })();
 </script>
-<script src="../fx.js?v=1"></script>
+<script src="../fx.js?v=2"></script>
 </body>
 </html>
