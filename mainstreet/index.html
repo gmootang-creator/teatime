@@ -598,7 +598,7 @@ function newGame(){
 function draw(){ while(S.active.length<2&&S.dp<S.deck.length) S.active.push(S.deck[S.dp++]); }
 function can(i){ if(over||i===S.pos) return false; if(S.free) return true; return Math.abs((i/5|0)-(S.pos/5|0))<=1&&Math.abs(i%5-S.pos%5)<=1; }
 function ride(i){
-  if(!can(i)) return; TT.audio();
+  if(!can(i)){ TT.sfx.nope(); return; } TT.audio();
   hist.push(JSON.stringify(S)); S.pos=i; S.free=false; S.rides--; TT.sfx.flip();
   const b=BOARD[i]; let msg=()=>t("rode")(b[0]);
   if(b[3]){ S.free=true; msg=()=>t("shortcut"); }
@@ -680,6 +680,6 @@ window.__ms={get S(){return S}, ride, can, finish:()=>{S.done=[0,1,2];S.score=62
   st.insertBefore(b,h);
 })();
 </script>
-<script src="../fx.js?v=1"></script>
+<script src="../fx.js?v=2"></script>
 </body>
 </html>
