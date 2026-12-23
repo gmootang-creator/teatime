@@ -48,7 +48,12 @@
   wrap("place",()=>{ tone(900,.13,"sine",.09,0,2400); tone(1800,.1,"triangle",.04,.02,3200); [2637,3136,3520].forEach((f,i)=>tone(f,.07,"sine",.045,.08+i*.035)); buzz(12); const el=at(); later(()=>burst(centre(el),8),90); });
   wrap("flip",()=>buzz(8));
   wrap("draw",()=>buzz(8));
-  wrap("nope",()=>{ buzz([40,30,40]); shake(at()); });
+  const oops=()=>{ tone(392,.1,"triangle",.17,0,370); tone(311,.18,"triangle",.15,.1,294); };
+  wrap("nope",()=>{ oops(); buzz([40,30,40]); shake(at()); });
+  wrap("soft",()=>{ oops(); buzz([40,30,40]); });
+  const bulb=()=>{ tone(1047,.05,"sine",.07); tone(1568,.06,"sine",.08,.04); tone(2093,.5,"sine",.09,.09); tone(3136,.35,"sine",.03,.1); };
+  addEventListener("click",e=>{ const b=e.target&&e.target.closest&&e.target.closest("#bHint"); if(!b) return;
+    bulb(); buzz(10); glowEl(b); const c=centre(b); if(c) later(()=>burst(c,10),40); },true);
   wrap("win",()=>{ buzz([40,60,40,60,120]); for(let i=0;i<5;i++) later(()=>burst({x:innerWidth*(.15+.7*Math.random()),y:innerHeight*(.2+.5*Math.random()),w:200,h:200},40,true),i*260); });
   window.TTFX={burst,buzz,magic,shake,centre};
 })();
