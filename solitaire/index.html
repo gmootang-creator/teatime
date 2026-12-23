@@ -377,12 +377,13 @@ let soundOn = store.get("sound",true);
 let ac = null;
 function audio(){ if(!ac){ try{ ac = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} }
   if(ac && ac.state==="suspended") ac.resume(); return ac; }
+window.__tone=(...a)=>tone(...a); window.__snd=()=>soundOn;
 function tone(f,dur,type,vol,delay=0,f2){ if(!soundOn) return; const a=audio(); if(!a) return;
   const t=a.currentTime+delay, o=a.createOscillator(), g=a.createGain();
   o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+dur);
   g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+0.012); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05); }
-const sfx = {
+const sfx = window.__sfx = {
   place(){ tone(260,.09,"sine",.22,0,170); },
   flip(){ tone(1100,.04,"triangle",.07); tone(700,.05,"triangle",.06,.03); },
   draw(){ tone(820,.05,"triangle",.08,0,600); },
@@ -811,5 +812,6 @@ window.__sol={get P(){return P}, cards, slotF, slotT, solverHint, hint, tapCard,
     if(w&&!(a&&a.style.display!=="none")){ w.setAttribute("data-t","menu"); w.textContent="Menu"; } },0);
 })();
 </script>
+<script src="../fx.js?v=1"></script>
 </body>
 </html>
