@@ -541,7 +541,7 @@ function flip(i,b){
   if(x.p===y.p){ setTimeout(()=>{ x.done=y.done=true; M.open=[]; lock=false; M.found++; TT.sfx.home(); showName(x.p); draw();
       grid.querySelectorAll(".mc.done").forEach(e=>{ if(M.cards[[...grid.children].indexOf(e)].p===x.p) TT.bump(e,"pop"); });
       if(M.found===pairs) TT.finish(()=>TT.t("winTitle"),()=>TT.t("winText"),newGame,true); },420); }
-  else { setTimeout(()=>{ x.up=y.up=false; M.open=[]; lock=false; draw(); },1400); }
+  else { setTimeout(()=>TT.sfx.nope(),450); setTimeout(()=>{ x.up=y.up=false; M.open=[]; lock=false; draw(); },1400); }
 }
 function hint(){
   if(!M||lock) return; const left=M.cards.map((c,i)=>i).filter(i=>!M.cards[i].done&&!M.cards[i].up);
@@ -571,6 +571,6 @@ window.__g={get M(){return M}, flip:i=>flip(i,grid.children[i]), get found(){ret
   st.insertBefore(b,h);
 })();
 </script>
-<script src="../fx.js?v=1"></script>
+<script src="../fx.js?v=2"></script>
 </body>
 </html>
