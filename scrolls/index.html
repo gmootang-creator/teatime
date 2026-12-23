@@ -15,7 +15,7 @@
   #ttHome .ttMenuWord{display:none}
   @media (min-width:600px){#ttHome .ttMenuWord{display:inline}}
   #stage{position:relative;flex:1;min-height:0;background:#000}
-  #unity-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;outline:none}
+  #unity-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;outline:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
   #load{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#101418;font-size:clamp(18px,2.6vh,26px);font-weight:700}
   #load.show{display:flex}
   #bar{width:min(70vw,520px);height:18px;border-radius:999px;background:rgba(255,255,255,.15);overflow:hidden}
@@ -27,6 +27,21 @@
   .panel p{margin:0 0 18px;font-size:clamp(17px,2.4vh,23px);line-height:1.5;white-space:pre-line}
   .big{display:block;width:100%;appearance:none;border:0;border-radius:18px;min-height:clamp(64px,8vh,90px);cursor:pointer;font-family:inherit;font-weight:800;font-size:clamp(18px,2.8vh,28px);color:#1b1b1b;box-shadow:0 4px 0 rgba(0,0,0,.25);margin-top:10px}
   #ttStart #ttSnd{display:none}
+  .panel{box-sizing:border-box}
+  #help .big{position:sticky;bottom:0}
+  /* a phone held sideways: everything a little flatter, so it all fits */
+  @media (max-height:480px) and (orientation:landscape){
+    header{padding-top:3px!important;padding-bottom:3px!important}
+    .panel{width:min(92vw,700px);max-height:94vh;padding:16px 22px}
+    .panel h2{margin-bottom:4px}
+    .panel p{margin-bottom:10px;line-height:1.35}
+    #help .big{min-height:56px}
+    #ttStart{gap:8px!important;padding:10px 20px!important}
+    #ttStart .ttLogo{height:24vh!important}
+    #ttStart h1{margin:0!important}
+    #ttStart .ttPlay{min-height:68px!important;margin-top:4px!important}
+    #ttStart .ttMenu button{min-height:50px!important}
+  }
 </style>
 </head>
 <body data-game="scrolls">
@@ -89,7 +104,7 @@ header .pill{padding-left:11px;padding-right:11px}
 </div>
 <script>
 (function(){
-  var CFG={"en": {"t": "Scrolls of the Oni", "s": "A ninja adventure in a castle maze. Best on a computer with a keyboard and mouse."}, "vi": {"t": "Scrolls of the Oni", "s": "Phiêu lưu ninja trong mê cung lâu đài. Chơi tốt nhất trên máy tính có bàn phím và chuột."}, "home": "../"};
+  var CFG={"en": {"t": "Scrolls of the Oni", "s": "A ninja adventure in a castle maze. On a phone, a tablet or a computer."}, "vi": {"t": "Scrolls of the Oni", "s": "Phiêu lưu ninja trong mê cung lâu đài. Chơi được trên điện thoại, máy tính bảng và máy tính."}, "home": "../"};
   var W={en:{all:"‹  All games",menu:"Menu",play:"▶  Play",help:"How to play",on:"Sound on",off:"Sound off",lang:"Tiếng Việt"},vi:{all:"‹  Tất cả trò chơi",menu:"Menu",play:"▶  Chơi",help:"Cách chơi",on:"Có tiếng",off:"Tắt tiếng",lang:"English"}};
   var intro=document.getElementById('ttIntro'), v=document.getElementById('ttVid'), start=document.getElementById('ttStart'), gone=false;
   function $(id){return document.getElementById(id)}
@@ -140,54 +155,53 @@ header .pill{padding-left:11px;padding-right:11px}
   </div>
 </div>
 <div class="overlay" id="help"><div class="panel"><h2 id="helpTitle">How to play</h2><p id="helpText"></p><button class="big" id="bHelpOk" style="background:linear-gradient(180deg,#bfe9ff,#7cd0ff)">OK</button></div></div>
-<div class="overlay" id="touch"><div class="panel"><h2 id="touchTitle"></h2><p id="touchText"></p>
-  <button class="big" id="bTouchHome" style="background:linear-gradient(180deg,#ffe07a,#ffc531)"></button>
-  <button class="big" id="bTouchTry" style="background:#eee"></button></div></div>
 <script>
 (function(){
   "use strict";
-  var NAME="ScrollsOfTheOni_Web", PARTS=11, CPARTS=3, got=0, total=PARTS+CPARTS;
+  var NAME="ScrollsOfTheOni_Web", V="?v=231223b", PARTS=11, CPARTS=3, got=0, total=PARTS+CPARTS;
   var W={en:{lang:"Tiếng Việt",help:"How to play",ok:"OK",load:"Loading the castle…",start:"Starting…",err:"Sorry, the game could not load. Please try again on a computer.",
-      helpText:"Take the 10 scrolls hidden in the dojo maze. Then the gate opens and your health is refilled.\nBeat the oni in the courtyard, then take the Scroll of Knowledge to win.\n\nMove: W A S D or the arrow keys\nStrike: left click, Space or J\nPause: Esc\n\nSamurai block from the front. Hit them just after they swing, or from behind.",
-      tT:"Best on a computer",tX:"This game needs a keyboard and mouse. On a phone or tablet it can't be controlled yet.",tH:"‹  All games",tTry:"Try anyway"},
+      helpText:"Take the 10 scrolls hidden in the dojo maze. Then the gate opens and your health is refilled.\nBeat the oni in the courtyard, then take the Scroll of Knowledge to win.\n\n{c}\n\nSamurai block from the front. Hit them just after they swing, or from behind.",
+      keys:"Move: W A S D or the arrow keys\nStrike: left click, Space or J\nPause: Esc",
+      touch:"Move: put your left thumb on the screen and slide it\nStrike: tap the big red button\nPause: tap the ❚❚ button",turn:"\n\nTurn your phone sideways for a bigger picture.",
+      errT:"Sorry, the game could not load. Please close your other apps and try again."},
     vi:{lang:"English",help:"Cách chơi",ok:"Đã hiểu",load:"Đang tải lâu đài…",start:"Đang bắt đầu…",err:"Xin lỗi, trò chơi chưa tải được. Hãy thử lại trên máy tính.",
-      helpText:"Lấy 10 cuộn thư giấu trong mê cung võ đường. Khi đó cổng mở và máu được hồi đầy.\nĐánh bại quỷ oni ở sân, rồi lấy Cuộn Thư Tri Thức để thắng.\n\nDi chuyển: W A S D hoặc phím mũi tên\nChém: bấm chuột trái, phím Cách hoặc J\nTạm dừng: Esc\n\nSamurai đỡ đòn phía trước. Hãy đánh ngay sau khi họ chém, hoặc từ phía sau.",
-      tT:"Chơi tốt nhất trên máy tính",tX:"Trò chơi này cần bàn phím và chuột. Trên điện thoại hoặc máy tính bảng thì chưa điều khiển được.",tH:"‹  Tất cả trò chơi",tTry:"Vẫn thử"}};
+      helpText:"Lấy 10 cuộn thư giấu trong mê cung võ đường. Khi đó cổng mở và máu được hồi đầy.\nĐánh bại quỷ oni ở sân, rồi lấy Cuộn Thư Tri Thức để thắng.\n\n{c}\n\nSamurai đỡ đòn phía trước. Hãy đánh ngay sau khi họ chém, hoặc từ phía sau.",
+      keys:"Di chuyển: W A S D hoặc phím mũi tên\nChém: bấm chuột trái, phím Cách hoặc J\nTạm dừng: Esc",
+      touch:"Di chuyển: đặt ngón cái trái lên màn hình rồi trượt\nChém: chạm nút tròn đỏ\nTạm dừng: chạm nút ❚❚",turn:"\n\nXoay ngang điện thoại để hình to hơn.",
+      errT:"Xin lỗi, trò chơi chưa tải được. Hãy đóng các ứng dụng khác rồi thử lại."}};
+  // a phone or tablet. An iPad says it is a Mac, but a Mac has no touch screen
+  var touch=!!(window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches)||(/Mac/.test(navigator.platform||"")&&navigator.maxTouchPoints>1);
   var lang="en"; try{ lang=localStorage.getItem("scrolls_lang")||"en"; }catch(e){}
   function $(id){ return document.getElementById(id); }
-  function paint(){ var w=W[lang]; $("bLang").textContent=w.lang; $("helpTitle").textContent=w.help; $("helpText").textContent=w.helpText; $("bHelpOk").textContent=w.ok;
-    $("touchTitle").textContent=w.tT; $("touchText").textContent=w.tX; $("bTouchHome").textContent=w.tH; $("bTouchTry").textContent=w.tTry; document.documentElement.lang=lang; }
+  function paint(){ var w=W[lang]; $("bLang").textContent=w.lang; $("helpTitle").textContent=w.help; $("helpText").textContent=w.helpText.replace("{c}",touch?w.touch:w.keys)+(touch&&innerHeight>innerWidth?w.turn:""); $("bHelpOk").textContent=w.ok; document.documentElement.lang=lang; }
   $("bLang").onclick=function(){ lang=lang==="en"?"vi":"en"; try{localStorage.setItem("scrolls_lang",lang)}catch(e){} paint(); };
-  $("bHelp").onclick=function(){ $("help").classList.add("show"); };
+  $("bHelp").onclick=function(){ paint(); $("help").classList.add("show"); };
   $("bHelpOk").onclick=function(){ $("help").classList.remove("show"); };
   $("bFull").onclick=function(){ var el=document.documentElement; if(document.fullscreenElement) document.exitFullscreen(); else if(el.requestFullscreen) el.requestFullscreen(); };
-  $("bTouchHome").onclick=function(){ location.href="../"; };
   paint();
 
   var started=false, canvas=$("unity-canvas");
   function bar(p){ $("bar").firstChild.style.width=Math.round(p*100)+"%"; $("loadText").textContent=p<0.9?W[lang].load:W[lang].start; }
   function joined(file,n){
-    if(!n) return Promise.resolve("Build/"+NAME+file);
-    var urls=[]; for(var i=1;i<=n;i++) urls.push("Build/"+NAME+file+".part"+i);
+    if(!n) return Promise.resolve("Build/"+NAME+file+V);
+    var urls=[]; for(var i=1;i<=n;i++) urls.push("Build/"+NAME+file+".part"+i+V);
     return Promise.all(urls.map(function(u){ return fetch(u).then(function(r){ if(!r.ok) throw new Error(u); return r.arrayBuffer(); }).then(function(b){ got++; bar(0.6*got/total); return b; }); }))
       .then(function(bufs){ return URL.createObjectURL(new Blob(bufs)); });
   }
   function startUnity(){
     if(started) return; started=true; $("load").classList.add("show"); bar(0);
-    var s=document.createElement("script"); s.src="Build/"+NAME+".loader.js";
+    var s=document.createElement("script"); s.src="Build/"+NAME+".loader.js"+V;
     s.onload=function(){
       Promise.all([joined(".data.unityweb",PARTS),joined(".wasm.unityweb",CPARTS)]).then(function(u){
-        return createUnityInstance(canvas,{dataUrl:u[0],frameworkUrl:"Build/"+NAME+".framework.js.unityweb",codeUrl:u[1],
-          streamingAssetsUrl:"StreamingAssets",companyName:"Teatime",productName:"Scrolls of the Oni",productVersion:"1.0"},
+        return createUnityInstance(canvas,{dataUrl:u[0],frameworkUrl:"Build/"+NAME+".framework.js.unityweb"+V,codeUrl:u[1],
+          streamingAssetsUrl:"StreamingAssets",companyName:"Teatime",productName:"Scrolls of the Oni",productVersion:"1.1",devicePixelRatio:touch?Math.min(window.devicePixelRatio||1,2):(window.devicePixelRatio||1)},
           function(p){ bar(total?0.6+0.4*p:p); });
       }).then(function(){ $("load").classList.remove("show"); canvas.focus(); })
-        .catch(function(e){ $("loadText").textContent=W[lang].err; console.error(e); });
+        .catch(function(e){ $("loadText").textContent=touch?W[lang].errT:W[lang].err; console.error(e); });
     };
     document.body.appendChild(s);
   }
-  var touchOnly=window.matchMedia&&matchMedia("(hover: none) and (pointer: coarse)").matches;
-  $("bTouchTry").onclick=function(){ $("touch").classList.remove("show"); startUnity(); };
-  window.addEventListener("teatime-play",function(){ if(touchOnly){ $("touch").classList.add("show"); } else startUnity(); });
+  window.addEventListener("teatime-play",startUnity);
   // coming back from the start screen: give the keys back to the game
   document.addEventListener("click",function(e){ if(e.target&&e.target.id==="ttPlay") setTimeout(function(){ canvas.focus(); },350); });
 })();
